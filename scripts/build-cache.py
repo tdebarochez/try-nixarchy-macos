@@ -131,7 +131,7 @@ def component_files(root: Path, component: str) -> list[Path]:
         factory_inputs = [package / relative for relative in GUEST_PACKAGE_FACTORY_INPUTS]
         return [
             path
-            for path in regular_files(guest)
+            for path in regular_files(guest, {"nixarchy"})
             if path.name != "README.md"
             and "tests" not in path.relative_to(guest).parts
             and (

@@ -7,6 +7,7 @@ directory builds both:
 | --- | --- |
 | [`package/`](package/README.md) | The `try-omarchy` pacman package: every Mac integration in the guest |
 | [`factory/`](factory/README.md) | The factory disk the app ships, built with Omarchy's own install steps |
+| [`nixarchy/`](nixarchy/README.md) | The Nixarchy disk, built in CI |
 | `build.sh` | Builds the package, then the factory with the package installed |
 | `keys/` | Omarchy's reviewed repository keys for the builder |
 | `vendor/omarchy-pkgs/pacstrap-docker` | A mount-free `pacstrap` for bootstrapping the builder |
