@@ -21,9 +21,11 @@
 # own; no Mac on the other side of the virtio ports (units that need one are
 # skipped by their conditions, or listed in container-expected); the form of
 # first-boot setup is answered by provision-seeded.sh, and the host settings
-# credential carries only a Mac time zone; SDDM, which needs a
-# virtual terminal, is masked and the session is started the way SDDM's
-# autologin starts it (a PAM login running the session entry, with the seat
+# credential carries only a Mac time zone; the display manager (greetd, SDDM
+# before Omarchy r9016) needs a virtual terminal, and greetd also locks its
+# memory (mlockall), which the container refuses: it is masked and the session
+# is started the way its autologin starts it (a PAM login running the session
+# entry, with the seat
 # named since the session has no VT); pacman's download sandbox is off when the
 # host kernel lacks Landlock, and the host allows the unprivileged user
 # namespaces apps' sandboxes need; the test user may sudo without a password.
@@ -197,6 +199,7 @@ printf 'CI_USER=%s\nCI_PASSWORD=%s\nCI_PACKAGE_VERSION=%s\nCI_OFFERED_VERSION=%s
 chmod 644 "$run/answers"
 : >"$work/fstab"
 ln -sfn /dev/null "$root/etc/systemd/system/sddm.service"
+ln -sfn /dev/null "$root/etc/systemd/system/greetd.service"
 # pacman's download sandbox needs Landlock, which the host's kernel may lack
 # (the guest's own kernel has it).
 grep -q '^DisableSandbox' "$root/etc/pacman.conf" || sed -i '/^\[options\]/a DisableSandbox' "$root/etc/pacman.conf"
@@ -293,7 +296,7 @@ log "System checks"
 in_guest /ci/system-checks.sh 2>&1 | record
 
 # --- the desktop session ----------------------------------------------------------------
-log "Desktop session (uwsm, as SDDM's autologin starts it)"
+log "Desktop session (uwsm, as the display manager's autologin starts it)"
 uid=$(in_guest /usr/bin/id -u "$user")
 in_guest /usr/bin/bash -c "printf '%s ALL=(ALL) NOPASSWD: ALL\n' $user >/etc/sudoers.d/zz-ci && chmod 440 /etc/sudoers.d/zz-ci"
 entry=""

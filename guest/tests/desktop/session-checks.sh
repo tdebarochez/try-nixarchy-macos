@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Checks of the owner's desktop session, as that user inside the container,
-# after run.sh started Omarchy's session the way SDDM does (uwsm). States, not
+# after run.sh started Omarchy's session the way its autologin does (uwsm). States, not
 # pixels: Hyprland's outputs, config errors, layers and clients. Screenshots
 # go to /ci-run/screens for people to look at.
 #
