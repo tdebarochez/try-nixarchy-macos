@@ -42,6 +42,14 @@ hook "gh issue create $fork -F$body"; expect 0 $? "a valid body file attached to
 hook "gh issue create $fork -F$bad"; expect 2 $? "a body file attached to -F is checked"
 rm -f "$body" "$bad"
 
+for j in .claude/settings.json .claude-plugin/marketplace.json plugins/try-nixarchy-macos/.claude-plugin/plugin.json; do
+  jq empty "$j" 2> /dev/null; expect 0 $? "$j is valid JSON"
+done
+skill=plugins/try-nixarchy-macos/skills/ship/SKILL.md
+src=$(jq -r '.plugins[] | select(.name == "try-nixarchy-macos") | .source' .claude-plugin/marketplace.json)
+[ -f "$src/skills/ship/SKILL.md" ] && r=0 || r=1; expect 0 $r "the marketplace points at the plugin that holds the ship skill"
+head -n1 "$skill" | grep -qx -- '---' && grep -qx 'disable-model-invocation: true' "$skill"; expect 0 $? "only the user can start the ship skill"
+
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 worktree() { jq -n --arg c "$1" --arg d "$main" '{tool_name:"Bash",tool_input:{command:$c},cwd:$d}' | .claude/hooks/require-worktree.sh 2> /dev/null; }
 worktree "git status"; expect 0 $? "git status in the main checkout is allowed"

@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - .claude/**
+      - .claude-plugin/**
+      - plugins/**
       - .github/scripts/**
       - .github/ISSUE_TEMPLATE/**
       - .github/workflows/harness.yml
@@ -12,6 +14,8 @@ on:
     branches: [main]
     paths:
       - .claude/**
+      - .claude-plugin/**
+      - plugins/**
       - .github/scripts/**
       - .github/ISSUE_TEMPLATE/**
       - .github/workflows/harness.yml

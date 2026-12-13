@@ -1,4 +1,10 @@
 {
+  "extraKnownMarketplaces": {
+    "nixarchy-local": { "source": { "source": "directory", "path": "." } }
+  },
+  "enabledPlugins": {
+    "try-nixarchy-macos@nixarchy-local": true
+  },
   "hooks": {
     "PreToolUse": [
       {

@@ -4,7 +4,7 @@
 
 This repository is `try-nixarchy-macos`, a fork of [omacom/try-omarchy](https://github.com/omacom/try-omarchy) that launches Nixarchy instead of Omarchy. The `upstream` remote points at omacom. Nothing goes back upstream: follow its conventions so merges stay easy, not to send PRs there.
 
-- **Keep the fork's own files apart.** Prefer new files to edits of upstream files, so upstream merges don't conflict. The harness lives in `.claude/`, `.github/scripts/`, `.github/ISSUE_TEMPLATE/task.yml`, `.github/workflows/{issue,harness}.yml`, `tests/harness.test.sh` and this file.
+- **Keep the fork's own files apart.** Prefer new files to edits of upstream files, so upstream merges don't conflict. The harness lives in `.claude/`, `.github/scripts/`, `.github/ISSUE_TEMPLATE/task.yml`, `.github/workflows/{issue,harness}.yml`, `tests/harness.test.sh`, the `try-nixarchy-macos` plugin (`.claude-plugin/`, `plugins/`) and this file.
 - **Sync with upstream** with [agents/skills/sync-upstream.md](agents/skills/sync-upstream.md).
 
 # Workflow
@@ -13,7 +13,7 @@ Never switch branches, pull, stash, reset or clean up in the main checkout, and 
 
 Every new task runs in its own worktree: call EnterWorktree with a short task name before the first edit. A hook refuses edits, and git commands that change the checkout, in the main checkout.
 
-When the task is done, stop and ask the user to type `/ship`: it commits, pushes, opens the PR against `main` of this fork and watches it until merged. Claude cannot start `/ship` itself. Once the PR is merged, ExitWorktree with `remove`.
+When the task is done, stop and ask the user to type `/try-nixarchy-macos:ship`: it commits, pushes to `origin` and opens the PR against `main` of this fork. `/ship` alone refuses to open a PR on a fork. Then ask the user to type `/ship`, which watches the PR until merged. Claude cannot start either itself. Once the PR is merged, ExitWorktree with `remove`.
 
 Commit subjects and PR titles follow upstream: they say what changes for the user, for example `Keep audio playing after the Mac sleeps`.
 

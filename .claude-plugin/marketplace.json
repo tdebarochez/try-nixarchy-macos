@@ -1,0 +1,7 @@
+{
+  "name": "nixarchy-local",
+  "owner": { "name": "tdebarochez" },
+  "plugins": [
+    { "name": "try-nixarchy-macos", "source": "./plugins/try-nixarchy-macos" }
+  ]
+}
