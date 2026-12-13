@@ -73,4 +73,16 @@ worktree() { jq -n --arg c "$1" --arg d "$main" '{tool_name:"Bash",tool_input:{c
 worktree "git status"; expect 0 $? "git status in the main checkout is allowed"
 worktree "sh -c 'git reset --hard'"; expect 2 $? "a quote does not hide a git command in the main checkout"
 
+watchdog=.github/scripts/watchdog.sh
+$watchdog 5 true; expect 0 $? "the watchdog passes a command that finishes"
+$watchdog 5 sh -c 'exit 3'; expect 3 $? "the watchdog keeps a failing command's status"
+start=$(date +%s)
+out=$($watchdog 1 sh -c 'sleep 31 & wait'); expect 124 $? "the watchdog stops a command that hangs"
+[ $(($(date +%s) - start)) -lt 10 ]; expect 0 $? "the watchdog stops it on time"
+echo "$out" | grep -q 'sleep 31'; expect 0 $? "the watchdog names the process that hung"
+pgrep -f 'sleep 31' > /dev/null; expect 1 $? "the watchdog kills the hung process's children"
+$watchdog 30 sh -c 'sleep 32 & wait' & stopped=$!
+sleep 1; kill -TERM $stopped; wait $stopped
+pgrep -f 'sleep 32' > /dev/null; expect 1 $? "stopping the watchdog stops the command"
+
 exit $fail
