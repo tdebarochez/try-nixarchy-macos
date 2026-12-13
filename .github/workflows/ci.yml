@@ -14,8 +14,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.count.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: count
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          code=all
+          if git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+            code=$(git diff --name-only "$BASE" HEAD | .github/scripts/ci-changes.sh)
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   checks:
     name: ${{ matrix.target == 'test' && 'Tests' || 'Build' }} (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.code != '0'
     strategy:
       fail-fast: false
       matrix:
@@ -78,6 +99,8 @@ jobs:
   # repository, signatures checked against guest/keys).
   guest-contracts:
     name: Guest contracts (Linux)
+    needs: changes
+    if: needs.changes.outputs.code != '0'
     runs-on: ${{ github.repository_owner == 'omacom' && 'namespace-profile-arm64-linux-apple-2x4' || 'ubuntu-24.04-arm' }}
     timeout-minutes: 10
 
@@ -112,6 +135,8 @@ jobs:
   # are cached; every check runs on every change.
   guest-package:
     name: Guest package install (Linux)
+    needs: changes
+    if: needs.changes.outputs.code != '0'
     runs-on: ${{ github.repository_owner == 'omacom' && 'namespace-profile-arm64-linux-apple-2x4' || 'ubuntu-24.04-arm' }}
     timeout-minutes: 20
 
@@ -172,6 +197,8 @@ jobs:
   # builds a new factory here instead.
   guest-desktop:
     name: Guest desktop (Linux)
+    needs: changes
+    if: needs.changes.outputs.code != '0'
     runs-on: ${{ github.repository_owner == 'omacom' && ((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'namespace-profile-arm64-linux-apple-12x32;container.privileged=true' || 'namespace-profile-untrusted-arm64-apple-12x32;container.privileged=true') || 'ubuntu-24.04-arm' }}
     timeout-minutes: 45
 

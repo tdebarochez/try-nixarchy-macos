@@ -68,6 +68,13 @@ src=$(jq -r '.plugins[] | select(.name == "try-nixarchy-macos") | .source' .clau
 [ -f "$src/skills/ship/SKILL.md" ] && r=0 || r=1; expect 0 $r "the marketplace points at the plugin that holds the ship skill"
 head -n1 "$skill" | grep -qx -- '---' && grep -qx 'disable-model-invocation: true' "$skill"; expect 0 $? "only the user can start the ship skill"
 
+changes() { printf '%s\n' "$@" | .github/scripts/ci-changes.sh; }
+expect 0 "$(changes docs/nixarchy/README.md manual/README.md .github/CODEOWNERS .github/workflows/harness.yml CLAUDE.md)" "CI skips a docs and tooling change"
+expect 0 "$(printf '' | .github/scripts/ci-changes.sh)" "CI skips an empty change"
+expect 1 "$(changes docs/architecture.md macos/build-app.sh)" "CI runs for a change under macos/"
+expect 1 "$(changes guest/package/README.md)" "CI runs for the package's README"
+expect 2 "$(changes .github/workflows/ci.yml LICENSE)" "CI runs for its own workflow and the LICENSE"
+
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 worktree() { jq -n --arg c "$1" --arg d "$main" '{tool_name:"Bash",tool_input:{command:$c},cwd:$d}' | .claude/hooks/require-worktree.sh 2> /dev/null; }
 worktree "git status"; expect 0 $? "git status in the main checkout is allowed"
