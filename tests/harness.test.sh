@@ -81,5 +81,8 @@ out=$($watchdog 1 sh -c 'sleep 31 & wait'); expect 124 $? "the watchdog stops a 
 [ $(($(date +%s) - start)) -lt 10 ]; expect 0 $? "the watchdog stops it on time"
 echo "$out" | grep -q 'sleep 31'; expect 0 $? "the watchdog names the process that hung"
 pgrep -f 'sleep 31' > /dev/null; expect 1 $? "the watchdog kills the hung process's children"
+$watchdog 30 sh -c 'sleep 32 & wait' & stopped=$!
+sleep 1; kill -TERM $stopped; wait $stopped
+pgrep -f 'sleep 32' > /dev/null; expect 1 $? "stopping the watchdog stops the command"
 
 exit $fail

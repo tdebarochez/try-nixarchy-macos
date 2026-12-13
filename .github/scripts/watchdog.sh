@@ -6,6 +6,8 @@ limit=$1
 shift
 "$@" &
 group=$!
+trap 'kill -9 -- "-$group" 2> /dev/null' EXIT
+trap 'exit 143' INT TERM
 deadline=$((SECONDS + limit))
 while kill -0 "$group" 2> /dev/null; do
   if ((SECONDS >= deadline)); then
