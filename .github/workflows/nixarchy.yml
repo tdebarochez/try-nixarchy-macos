@@ -26,3 +26,15 @@ jobs:
       - uses: cachix/install-nix-action@v31
       - name: Evaluate the image without building it
         run: nix eval --raw ./guest/nixarchy#packages.aarch64-linux.image.drvPath
+      - name: The image ships no account
+        run: |
+          users=$(nix eval --json ./guest/nixarchy#nixosConfigurations.nixarchy.config.users.users \
+            --apply 'users: builtins.filter (name: with users.${name}; isNormalUser || initialPassword != null || password != null) (builtins.attrNames users)')
+          test "$users" = '[]' || { echo "accounts in the image: $users"; exit 1; }
+      - name: Evaluate the machine the first-boot wizard switches to
+        run: |
+          flake=$(mktemp -d)
+          cp -r guest/nixarchy/. "$flake"
+          printf '{ username = "tester"; timezone = "Europe/Paris"; keymap = "fr"; xkblayout = "fr"; xkbvariant = ""; }\n' >"$flake/hosts/nixarchy/account.nix"
+          test "$(nix eval "path:$flake#nixosConfigurations.nixarchy.config.users.users.tester.uid")" = 1000
+          nix eval --raw "path:$flake#nixosConfigurations.nixarchy.config.system.build.toplevel.drvPath"

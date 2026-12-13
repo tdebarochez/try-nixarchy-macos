@@ -5,7 +5,8 @@ This directory builds an aarch64 [Nixarchy](https://github.com/olafkfreund/nixar
 | Path | Contents |
 | --- | --- |
 | `flake.nix`, `flake.lock` | Nixpkgs, Home Manager and Nixarchy's `release` branch, pinned |
-| `factory.nix` | The machine: Limine on the removable EFI path, a growable ext4 root, PipeWire, the `nixarchy` user, and the raw disk image |
+| `factory.nix` | The machine: Limine on the removable EFI path, a growable ext4 root, PipeWire, Nixarchy's first-boot wizard, and the raw disk image |
+| `hosts/nixarchy/account.nix` | The account the machine is built for: empty in the image, written by the wizard |
 | `pack.sh` | Builds the image, then writes the guest directory and the release parts |
 | `release.json` | The image release the app ships: its `image-v*` tag and the digests of its `factory.json` and `parts.sha256` |
 | `fetch.sh` | Downloads that release into `dist/guest` and checks every file against the pin (`make guest`) |
@@ -50,8 +51,19 @@ nix --extra-experimental-features 'nix-command flakes' eval --raw ./guest/nixarc
 
 Nix reads a flake from Git, so new files must be added to the index before they are evaluated.
 
+## First boot
+
+The image ships no account. Nixarchy's first-boot wizard (`programs.nixarchy.firstboot`) takes tty1 and holds the display manager back. It asks for a keyboard, a user name, a password, a hostname and a time zone. Then it does these steps:
+
+1. It copies this flake to `/etc/nixos` and renames `hosts/nixarchy` to the hostname.
+2. It writes the answers to `account.nix` and the password's hash to `/var/lib/nixarchy/password.hash`.
+3. It runs `nixos-rebuild switch --offline` for that host, which creates the account as uid 1000.
+4. It writes `/var/lib/nixarchy/provisioned`, so the wizard never runs again, and starts the login screen.
+
+The switch has no network. The image therefore carries every flake input, and the inputs of every derivation that changes with the account. `factory.nix` finds those derivations by evaluating the same machine for a stand-in account, with another keyboard and time zone. The hostname stays out of the configuration, because it would change the initrd.
+
+The journal is also forwarded to the virtio console, the Mac's `console.log`. `tests/e2e/nixarchy.sh` reads it there.
+
 ## Limits
 
-- The guest has no Mac integrations yet: the `try-omarchy` package is for pacman.
-- The user is `nixarchy` with the password `nixarchy`. Change it with `passwd` after the first login.
-- A change here reaches the app only through a new release and its pin.
+- The guest has no Mac integrations yet: the `try-omarchy` package is for pacman.- A change here reaches the app only through a new release and its pin.

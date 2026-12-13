@@ -1,9 +1,49 @@
 # A generic nixarchy machine for the Try Omarchy launcher (QEMU + HVF + edk2
 # on Apple Silicon), and the raw disk image of it.
-{ config, lib, pkgs, modulesPath, inputs, ... }:
+{ config, lib, pkgs, modulesPath, inputs, account, extendModules, ... }:
 
 let
-  user = "nixarchy";
+  firstboot = config.programs.nixarchy.firstboot;
+  # null in the image: Nixarchy's first-boot wizard asks for the account, writes
+  # hosts/<hostname>/account.nix and switches to this machine built for it.
+  user = account.username or firstboot.placeholderUser;
+
+  # The flake the wizard switches from, as /etc/nixos.
+  machineFlake = lib.fileset.toSource {
+    root = ./.;
+    fileset = lib.fileset.unions [ ./flake.nix ./flake.lock ./factory.nix ./hosts ];
+  };
+
+  # The switch runs offline, so the image carries the inputs of every derivation
+  # that changes with the account: the same machine evaluated for a stand-in
+  # account, as Nixarchy's installer/host.nix does for its own image.
+  placeholder = (extendModules {
+    modules = [{
+      programs.nixarchy.firstboot.placeholderUser = "nixarchy-firstboot";
+      time.timeZone = lib.mkForce "Europe/Paris";
+      console.keyMap = lib.mkForce "de";
+      services.xserver.xkb.layout = lib.mkForce "de";
+    }];
+  }).config;
+  home = placeholder.home-manager.users.nixarchy-firstboot;
+  sources = lib.filter lib.isDerivation;
+  perUserInputs =
+    map (drv: pkgs.writeText "nixarchy-carry-${drv.name}" (builtins.toJSON drv.drvAttrs)) (
+      lib.filter (drv: drv ? drvAttrs) (
+        [
+          placeholder.system.build.toplevel
+          placeholder.system.build.etc
+          placeholder.system.path
+          home.home.activationPackage
+          home.home-files
+          home.home.path
+        ]
+        ++ map (unit: unit.unit) (lib.attrValues placeholder.systemd.units)
+        ++ map (unit: unit.unit) (lib.attrValues placeholder.systemd.user.units)
+        ++ sources (map (file: file.source) (lib.attrValues placeholder.environment.etc))
+        ++ sources (map (file: file.source) (lib.attrValues home.home.file))
+      )
+    );
 in
 {
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
@@ -43,12 +83,19 @@ in
   hardware.enableRedistributableFirmware = lib.mkForce false;
 
   # --- system ---------------------------------------------------------------
-  networking.hostName = "nixarchy";
+  # The wizard sets the hostname it asks for with hostnamectl, which writes
+  # /etc/hostname; a name here would put it in the initrd, and the offline
+  # switch cannot build an initrd.
+  networking.hostName = "";
+  system.name = "nixarchy";
   networking.networkmanager.enable = true;
-  time.timeZone = "UTC";
+  time.timeZone = account.timezone or "UTC";
   i18n.defaultLocale = "en_US.UTF-8";
-  services.xserver.xkb.layout = "us";
-  console.useXkbConfig = true;
+  console.keyMap = account.keymap or "us";
+  services.xserver.xkb = {
+    layout = account.xkblayout or "us";
+    variant = account.xkbvariant or "";
+  };
 
   # A VM has no physical power button: QEMU presses it only when the Mac app
   # shuts the VM down (quitting, Restart). nixarchy ignores the key so its power
@@ -64,13 +111,42 @@ in
     pulse.enable = true;
   };
 
-  # ponytail: a fixed test password, changed with `passwd` after the first
-  # login. A first-boot setup screen (like Omarchy's) replaces it before this
-  # image is offered to anyone who would not read the README.
+  # --- the account -----------------------------------------------------------
+  # The image ships no account. On first boot Nixarchy's wizard takes tty1,
+  # holds the display manager back and asks for a keyboard, a user name, a
+  # password, a hostname and a time zone. It writes the password's hash to
+  # /var/lib/nixarchy/password.hash, switches to this flake built for the
+  # account, then writes /var/lib/nixarchy/provisioned so it never runs again.
+  programs.nixarchy.firstboot.enable = true;
+  systemd.services.nixarchy-firstboot = {
+    path = [ pkgs.git ];
+    preStart = ''
+      if [ ! -e /etc/nixos/flake.nix ]; then
+        cp -rT --no-preserve=mode ${machineFlake} /etc/nixos
+        git -C /etc/nixos init -q
+      fi
+    '';
+  };
+
+  # A null user, in the image, declares nothing here.
   users.users.${user} = {
     isNormalUser = true;
+    # QEMU maps the Mac's shared files to uid 1000.
+    uid = 1000;
     extraGroups = [ "networkmanager" "wheel" ];
-    initialPassword = "nixarchy";
+    hashedPasswordFile = "/var/lib/nixarchy/password.hash";
+  };
+
+  # The switch evaluates /etc/nixos with no network: every flake input is here.
+  system.extraDependencies =
+    inputs.nixarchy.lib.inputSources (builtins.removeAttrs inputs [ "self" ])
+    ++ lib.optionals (user == null) perUserInputs;
+
+  # The journal on the virtio console too, the Mac's console.log, so a failed
+  # first boot can be read without logging in.
+  services.journald.settings.Journal = {
+    ForwardToConsole = true;
+    TTYPath = "/dev/hvc0";
   };
 
   # --- nixarchy -------------------------------------------------------------

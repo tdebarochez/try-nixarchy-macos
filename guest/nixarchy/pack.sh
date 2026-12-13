@@ -12,7 +12,7 @@ name=nixarchy-aarch64
 mkdir -p "$out"
 
 img="$(nix build "$flake#image" --no-link --print-out-paths)/nixos.img"
-cfg="$flake#nixosConfigurations.factory.config"
+cfg="$flake#nixosConfigurations.nixarchy.config"
 omarchy=$(nix eval --raw "$cfg.programs.nixarchy.package.version")
 kernel=$(nix eval --raw "$cfg.boot.kernelPackages.kernel.version")
 
