@@ -1,0 +1,42 @@
+name: Task
+description: A change to make, in the structure every task issue follows.
+labels: [task]
+body:
+  - type: textarea
+    attributes:
+      label: Intent
+      description: What should change and why, in two or three sentences, from the user's point of view.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Success criteria
+      description: Observable outcomes that say the issue is done, each one checkable.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Out of scope
+      description: What this issue deliberately leaves out, and where it goes instead. "None" if nothing.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Implementation plan
+      description: Files and steps, in order.
+      value: "1. "
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Test plan
+      description: Commands or cases that prove each success criterion, with `make test`, `make e2e` or CI.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Context
+      description: Links (issues, PRs, commits, upstream omacom/try-omarchy), measurements, and constraints found so far. "None" if nothing.
+    validations:
+      required: true
