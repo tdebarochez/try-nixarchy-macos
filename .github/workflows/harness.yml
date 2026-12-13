@@ -7,6 +7,7 @@ on:
       - .claude-plugin/**
       - plugins/**
       - .github/scripts/**
+      - .github/ci-budgets
       - .github/ISSUE_TEMPLATE/**
       - .github/workflows/harness.yml
       - tests/harness.test.sh
@@ -17,6 +18,7 @@ on:
       - .claude-plugin/**
       - plugins/**
       - .github/scripts/**
+      - .github/ci-budgets
       - .github/ISSUE_TEMPLATE/**
       - .github/workflows/harness.yml
       - tests/harness.test.sh
