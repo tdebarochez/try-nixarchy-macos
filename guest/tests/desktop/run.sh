@@ -21,12 +21,11 @@
 # own; no Mac on the other side of the virtio ports (units that need one are
 # skipped by their conditions, or listed in container-expected); the form of
 # first-boot setup is answered by provision-seeded.sh, and the host settings
-# credential carries only a Mac time zone; the display manager (greetd, SDDM
-# before Omarchy r9016) needs a virtual terminal, and greetd also locks its
-# memory (mlockall), which the container refuses: it is masked and the session
-# is started from Omarchy's session entry under the login PAM service, with the
-# seat named since the session has no VT (greetd's autologin runs
-# splash/login-session under omarchy-login instead); pacman's download sandbox is off when the
+# credential carries only a Mac time zone; greetd needs a virtual terminal and
+# locks its memory (mlockall), which the container refuses: it is masked, and
+# its autologin is started the way greetd starts it (the initial_session
+# command under greetd's PAM service, after the profile, with the seat named
+# since the session has no VT); pacman's download sandbox is off when the
 # host kernel lacks Landlock, and the host allows the unprivileged user
 # namespaces apps' sandboxes need; the test user may sudo without a password.
 
@@ -198,7 +197,6 @@ printf 'CI_USER=%s\nCI_PASSWORD=%s\nCI_PACKAGE_VERSION=%s\nCI_OFFERED_VERSION=%s
   "$(awk '$1 == "try-omarchy" { print $2 }' "$factory/packages.txt")" "$offered_version" >"$run/answers"
 chmod 644 "$run/answers"
 : >"$work/fstab"
-ln -sfn /dev/null "$root/etc/systemd/system/sddm.service"
 ln -sfn /dev/null "$root/etc/systemd/system/greetd.service"
 # pacman's download sandbox needs Landlock, which the host's kernel may lack
 # (the guest's own kernel has it).
@@ -296,19 +294,22 @@ log "System checks"
 in_guest /ci/system-checks.sh 2>&1 | record
 
 # --- the desktop session ----------------------------------------------------------------
-log "Desktop session (uwsm, from Omarchy's session entry)"
+log "Desktop session (greetd's autologin)"
 uid=$(in_guest /usr/bin/id -u "$user")
 in_guest /usr/bin/bash -c "printf '%s ALL=(ALL) NOPASSWD: ALL\n' $user >/etc/sudoers.d/zz-ci && chmod 440 /etc/sudoers.d/zz-ci"
-entry=""
-for candidate in usr/share/wayland-sessions usr/local/share/wayland-sessions; do
-  [[ -f $root/$candidate/omarchy.desktop ]] && { entry=$root/$candidate/omarchy.desktop; break; }
-done
-[[ -n $entry ]] || fail "Omarchy ships no wayland session entry"
-session=$(awk -F= '$1 == "Exec" { sub(/^Exec=/, ""); print; exit }' "$entry")
-[[ -n $session ]] || fail "Omarchy ships no wayland session entry"
-echo "session: $session"
-guest_run --quiet --unit=ci-desktop-session -p PAMName=login -p User="$user" \
-  -p WorkingDirectory="~" -E LIBSEAT_BACKEND=noop -E AQ_DRM_DEVICES="$card" -E XDG_SESSION_TYPE=wayland \
+greetd_value() { # section key: a string value of greetd's config
+  awk -v section="[$1]" -v key="$2" '
+    /^\[/ { inside = ($0 == section) }
+    inside && $1 == key && $2 == "=" { sub(/^[^=]*= *"/, ""); sub(/"$/, ""); print; exit }
+  ' "$root/etc/greetd/config.toml" 2>/dev/null
+}
+session=$(greetd_value initial_session command)
+[[ -n $session ]] || fail "greetd has no autologin (no [initial_session] command in /etc/greetd/config.toml)"
+pam_service=$(greetd_value general service)
+pam_service=${pam_service:-greetd}
+echo "session: $session (PAM service $pam_service)"
+guest_run --quiet --unit=ci-desktop-session -p PAMName="$pam_service" -p User="$user" \
+  -p WorkingDirectory="~" -E LIBSEAT_BACKEND=noop -E AQ_DRM_DEVICES="$card" \
   /usr/bin/bash -lc "XDG_SEAT=seat0 exec $session"
 
 log "Session checks"

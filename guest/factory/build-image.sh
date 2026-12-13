@@ -363,12 +363,11 @@ install -d "$target/etc/systemd/system/multi-user.target.wants"
 ln -sfn /etc/systemd/system/omarchy-provision-owner.service \
   "$target/etc/systemd/system/multi-user.target.wants/omarchy-provision-owner.service"
 
-# --- login and name resolution (orchestrator configure_login/dns) --------------
-install -d "$target/etc/sddm.conf.d"
-printf '[Theme]\nCurrent=omarchy\n\n[Users]\nRememberLastUser=true\nRememberLastSession=true\n' \
-  >"$target/etc/sddm.conf.d/99-omarchy-login.conf"
-rm -f "$target/etc/sddm.conf.d/autologin.conf" "$target/etc/systemd/system/getty@tty1.service.d/autologin.conf"
-arch-chroot "$target" systemctl enable sddm.service >/dev/null 2>&1 || true
+# --- login (orchestrator configure_login) --------------------------------------
+# apply-system enabled greetd and its login screen; first-boot provisioning
+# gives it the owner's autologin.
+rm -f "$target/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+arch-chroot "$target" systemctl is-enabled --quiet greetd.service || fail "apply-system did not enable greetd"
 
 # --- the final UKI (orchestrator finalize_limine_boot) -----------------------
 log "Building the unified kernel image"
