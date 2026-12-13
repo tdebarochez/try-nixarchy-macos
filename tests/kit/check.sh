@@ -81,7 +81,7 @@ assert job["MachServices"] == {job["Label"]: True} and job["BundleProgram"] == "
   fail "the kit's networking job does not name its service and daemon"
 [[ $("$contents/MacOS/omarchy-network-daemon" check) == "$service" ]] || fail "the kit's networking daemon rejects its runtime"
 grep -aq "$service" "$resources/network/omarchy-network-client" &&
-  ! grep -aq 'dev[.]tryomarchy[.]network' "$resources/network/omarchy-network-client" ||
+  ! grep -aq 'dev[.]trynixarchy[.]network' "$resources/network/omarchy-network-client" ||
   fail "the kit's networking client does not ask for the kit's service"
 
 for file in runtime/bin/"Try Omarchy" runtime/bin/zstd scripts/run-qemu-gpu.sh firmware/edk2-aarch64-code.fd \

@@ -96,7 +96,7 @@ install -m 0755 "$network_build/omarchy-network-client" "$network/omarchy-networ
 python3 "$repo_dir/scripts/kit_signature.py" sign --pinned --identity "$sign_identity" "$kit"
 OMARCHY_NETWORK_SERVICE_NAME=$network_service \
   bash "$macos_dir/network-helper/build-daemon.sh" "$network_daemon" "$contents/Resources"
-python3 - "$macos_dir/network-helper/dev.tryomarchy.network.plist" "$network/launchd.plist" \
+python3 - "$macos_dir/network-helper/dev.trynixarchy.network.plist" "$network/launchd.plist" \
   "$network_service" "${network_daemon#"$kit/"}" <<'PYTHON'
 import plistlib, sys
 from pathlib import Path

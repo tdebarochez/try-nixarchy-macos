@@ -6,7 +6,7 @@ import Foundation
 /// the helper, and the server, supervisor, client and the kit's job in the
 /// resources' `network` folder.
 struct NetworkServiceLayout: Equatable {
-    static let fullAppJobName = "dev.tryomarchy.network.plist"
+    static let fullAppJobName = "dev.trynixarchy.network.plist"
     static let kitJobName = "launchd.plist"
     static let daemonName = "omarchy-network-daemon"
     static let clientName = "omarchy-network-client"

@@ -4,6 +4,10 @@ root=$(cd "$(dirname "$0")/../network-helper" && pwd -P)
 output=$(mktemp -d /private/tmp/omarchy-network-unit.XXXXXX)
 trap 'rm -rf "$output"' EXIT
 bash "$root/build.sh" "$output"
+grep -aq 'dev[.]trynixarchy[.]network' "$output/omarchy-network-client" || {
+  echo "network-helper.test: the client does not ask for Try Nixarchy's service" >&2
+  exit 1
+}
 /usr/bin/clang -Wall -Wextra -Werror -Wno-deprecated-declarations "$root/payload-check.test.c" -o "$output/payload-check-test"
 "$output/payload-check-test"
 /usr/bin/clang -Wall -Wextra -Werror -mmacosx-version-min=15.0 "$root/stream.test.c" -o "$output/stream-test"
