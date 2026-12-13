@@ -134,7 +134,7 @@ class KitSignatureTests(unittest.TestCase):
     def test_refuses_a_daemon_that_rejects_its_runtime(self) -> None:
         self.sign_kit()
         self.addCleanup(os.environ.pop, "DAEMON_SERVICE")
-        os.environ["DAEMON_SERVICE"] = "dev.tryomarchy.network"
+        os.environ["DAEMON_SERVICE"] = "dev.trynixarchy.network"
         [finding] = kit_signature.verify(self.kit, TEAM, notarized=False)
         self.assertIn("Contents/MacOS/omarchy-network-daemon check does not accept its runtime", finding)
 

@@ -58,6 +58,11 @@ rm -f "$body" "$bad"
 for j in .claude/settings.json .claude-plugin/marketplace.json plugins/try-nixarchy-macos/.claude-plugin/plugin.json; do
   jq empty "$j" 2> /dev/null; expect 0 $? "$j is valid JSON"
 done
+while read -r c; do
+  env -u CLAUDE_PROJECT_DIR sh -c "test -x $c"; expect 0 $? "$c resolves without the session's launch folder"
+done <<EOF
+$(jq -r '.hooks[][].hooks[].command' .claude/settings.json)
+EOF
 skill=plugins/try-nixarchy-macos/skills/ship/SKILL.md
 src=$(jq -r '.plugins[] | select(.name == "try-nixarchy-macos") | .source' .claude-plugin/marketplace.json)
 [ -f "$src/skills/ship/SKILL.md" ] && r=0 || r=1; expect 0 $r "the marketplace points at the plugin that holds the ship skill"
