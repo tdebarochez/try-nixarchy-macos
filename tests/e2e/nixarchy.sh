@@ -1,9 +1,10 @@
 #!/bin/bash
 #
 # End to end on this Mac for the Nixarchy guest: a VM in its own storage folder,
-# booted through the built app's run mode (the path the app takes), to the
-# Nixarchy login, then a shutdown the way the app quits, and a second boot of
-# the same disk. tests/e2e/run.sh is upstream's Omarchy run and needs the
+# booted through the built app's run mode (the path the app takes). The first
+# boot answers Nixarchy's first-boot wizard on the VM's keyboard and signs in
+# as the account it created; then a shutdown the way the app quits, and a
+# second boot of the same disk, which skips the wizard. tests/e2e/run.sh is upstream's Omarchy run and needs the
 # try-omarchy package and an SSH key the Nixarchy image does not have.
 #
 #   tests/e2e/nixarchy.sh [--app APP] [--out DIR] [--keep]
@@ -34,7 +35,7 @@ while (($#)); do
     --app) app=${2:?}; shift 2 ;;
     --out) out=${2:?}; shift 2 ;;
     --keep) keep=1; shift ;;
-    -h | --help) sed -n '2,19p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,20p' "$0"; exit 0 ;;
     *) fail "unknown option: $1" ;;
   esac
 done
@@ -96,15 +97,24 @@ launch() { # log
   printf '%s\n' "$run_config" >&7
 }
 console="$state/shell/console.log"
-# NixOS starts a getty on the virtio console, which reaches console.log.
-wait_for_login() { # seconds
+# The image forwards its journal to the virtio console, which reaches console.log.
+wait_for() { # seconds pattern
   local deadline=$((SECONDS + $1))
-  until grep -aq 'login:' "$console" 2>/dev/null; do
+  until grep -aq -- "$2" "$console" 2>/dev/null; do
     kill -0 "$launcher_pid" 2>/dev/null || return 1
     ((SECONDS < deadline)) || return 1
     sleep 2
   done
 }
+press() { # qmp-keys.py arguments
+  local qmp
+  qmp=$(sed -n 's/^\[qemu-gpu\] Ready\. QMP: //p' "$1" | tail -1)
+  shift
+  /usr/bin/python3 "$repo/tests/e2e/qmp-keys.py" "$qmp" "$@"
+  sleep 2
+}
+user=tester
+password=try-nixarchy-9
 clean_exit() { # log
   tail -2 "$1.events" | tr -d '\n' | grep -q '"event":"stopping".*"event":"exited","status":0'
 }
@@ -113,11 +123,41 @@ clean_exit() { # log
 log "First boot"
 boot_start=$SECONDS
 launch "$out/launch-1.log"
-wait_for_login 1200 || { tail -30 "$out/launch-1.log"; fail "no login prompt within 20 minutes of the first boot"; }
-pass "first boot reaches the Nixarchy login in $((SECONDS - boot_start)) s: $(grep -a -m1 'login:' "$console" | tr -d '\r')"
+wait_for 1200 'Started nixarchy-firstboot.service' ||
+  { tail -30 "$out/launch-1.log"; fail "no first-boot wizard within 20 minutes of the first boot"; }
+pass "first boot starts the account wizard in $((SECONDS - boot_start)) s"
 grep -q '"system":"Nixarchy"' "$state/shell/vm.json" && pass "the VM records that it was made from Nixarchy" ||
   miss "vm.json does not name Nixarchy: $(cat "$state/shell/vm.json")"
 disk_id=$(stat -f %i "$state/shell/disk.img")
+sleep 10
+grep -aq 'Started display-manager.service' "$console" && miss "the login screen started before the account existed" ||
+  pass "the login screen waits for the account"
+
+log "First-boot wizard"
+# Keyboard (English (US), the first), user name, password twice, hostname and
+# time zone (their defaults, nixarchy and UTC), then confirm.
+press "$out/launch-1.log" ret
+press "$out/launch-1.log" --text "$user"
+press "$out/launch-1.log" ret
+for _ in 1 2; do
+  press "$out/launch-1.log" --text "$password"
+  press "$out/launch-1.log" ret
+done
+press "$out/launch-1.log" ret
+press "$out/launch-1.log" ret
+press "$out/launch-1.log" ret
+setup_start=$SECONDS
+wait_for 1800 'Started display-manager.service' ||
+  { tail -40 "$console"; fail "the login screen did not start within 30 minutes of the wizard's answers"; }
+pass "the wizard built the system for $user in $((SECONDS - setup_start)) s"
+
+log "Sign in as $user"
+sleep 20
+press "$out/launch-1.log" --text "$password"
+press "$out/launch-1.log" ret
+wait_for 120 "session opened for user $user(uid=1000)" &&
+  pass "$user (uid 1000) signs in at the login screen" ||
+  miss "no session for $user with uid 1000: $(grep -a 'session opened' "$console" | tail -3)"
 
 log "Shutdown when the app quits"
 if stop; then
@@ -132,8 +172,10 @@ log "Second boot"
 mv "$console" "$out/console-1.log"
 boot_start=$SECONDS
 launch "$out/launch-2.log"
-wait_for_login 600 && pass "second boot reaches the login in $((SECONDS - boot_start)) s" ||
-  miss "no login prompt within 10 minutes of the second boot"
+wait_for 600 'Started display-manager.service' && pass "second boot reaches the login screen in $((SECONDS - boot_start)) s" ||
+  miss "no login screen within 10 minutes of the second boot"
+grep -aq 'Started nixarchy-firstboot.service' "$console" && miss "the second boot ran the wizard again" ||
+  pass "the second boot skips the wizard"
 [[ $(stat -f %i "$state/shell/disk.img") == "$disk_id" ]] && pass "the second boot uses the same disk" ||
   miss "the second boot made a new disk"
 stop || miss "the run mode did not stop within 90 s of its input closing"

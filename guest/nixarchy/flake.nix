@@ -15,17 +15,28 @@
     };
   };
 
-  outputs = { nixpkgs, nixarchy, ... }@inputs: {
-    nixosConfigurations.factory = nixpkgs.lib.nixosSystem {
-      specialArgs = { inherit inputs; };
-      modules = [
-        nixarchy.nixosModules.nixarchy
-        ./factory.nix
-      ];
-    };
+  # The image copies this flake to /etc/nixos. Nixarchy's first-boot wizard
+  # renames the one directory under hosts/ to the chosen hostname, writes its
+  # account.nix, then switches to nixosConfigurations.<hostname>.
+  outputs = { nixpkgs, nixarchy, ... }@inputs:
+    let
+      inherit (nixpkgs) lib;
+      machine = name: lib.nixosSystem {
+        specialArgs = {
+          inherit inputs;
+          account = import (./hosts + "/${name}/account.nix");
+        };
+        modules = [
+          nixarchy.nixosModules.nixarchy
+          ./factory.nix
+        ];
+      };
+      hosts = lib.attrNames (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir ./hosts));
+    in
+    {
+      nixosConfigurations = lib.genAttrs hosts machine;
 
-    # nix build .#image  ->  result/nixos.img
-    packages.aarch64-linux.image =
-      inputs.self.nixosConfigurations.factory.config.system.build.factoryImage;
-  };
+      # nix build .#image  ->  result/nixos.img
+      packages.aarch64-linux.image = (machine "nixarchy").config.system.build.factoryImage;
+    };
 }
