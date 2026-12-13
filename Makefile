@@ -3,7 +3,7 @@ SHELL := /bin/bash
 override ROOT := $(realpath $(dir $(lastword $(MAKEFILE_LIST))))
 override DIST := $(ROOT)/dist
 override GUEST_DIST := $(DIST)/guest
-override APP := $(DIST)/app.noindex/Try Omarchy.app
+override APP := $(DIST)/app.noindex/Try Nixarchy.app
 override BUILD_CACHE := $(ROOT)/scripts/build-cache.py
 override BUILD_STATE := $(ROOT)/.build/state
 override DOWNLOAD_CACHE := $(ROOT)/.build/downloads
@@ -28,7 +28,7 @@ SHELL_TEST_TARGETS := $(addprefix test-shell-,$(SHELL_TESTS))
 
 help:
 	@printf '%s\n' \
-	  'Try Omarchy — native macOS build commands' \
+	  'Try Nixarchy — native macOS build commands' \
 	  '' \
 	  '  make doctor         Check the local toolchain' \
 	  '  make test           Run native and guest contract tests' \
@@ -291,9 +291,9 @@ clean:
 
 clean-all:
 	@[[ "$$(uname -s)" == Darwin ]] || { echo 'error: make clean-all requires macOS' >&2; exit 1; }
-	@pgrep -f 'omarchy-[q]emu|omarchy-[d]mg|Try Omarchy[.]app/Contents/' >/dev/null 2>&1; status=$$?; \
+	@pgrep -f 'omarchy-[q]emu|omarchy-[d]mg|Try Nixarchy[.]app/Contents/' >/dev/null 2>&1; status=$$?; \
 	if (( status == 0 )); then \
-	  echo 'error: Try Omarchy or one of its build tools is running; close it before make clean-all' >&2; \
+	  echo 'error: Try Nixarchy or one of its build tools is running; close it before make clean-all' >&2; \
 	  exit 1; \
 	elif (( status != 1 )); then \
 	  echo 'error: could not safely inspect running processes' >&2; \
@@ -302,7 +302,7 @@ clean-all:
 	@confirmation=''; \
 	if ! { \
 	  printf '%s\n%s' \
-	    'This permanently deletes all Try Omarchy builds, caches, VM disks, and app state.' \
+	    'This permanently deletes all Try Nixarchy builds, caches, VM disks, and app state.' \
 	    'Type clean-all to continue: ' >/dev/tty && \
 	  IFS= read -r confirmation </dev/tty; \
 	}; then \
@@ -313,13 +313,13 @@ clean-all:
 	@$(MAKE) --no-print-directory clean
 	@user_home=$$(python3 -c 'import os,pwd; print(pwd.getpwuid(os.getuid()).pw_dir)'); \
 	  [[ "$$user_home" == /* && "$$user_home" != / ]] || { echo 'error: could not resolve a safe user home' >&2; exit 1; }; \
-	  app_support="$$user_home/Library/Application Support/Try Omarchy"; \
-	  cache="$$user_home/Library/Caches/dev.tryomarchy.native"; \
-	  preferences="$$user_home/Library/Preferences/dev.tryomarchy.native.plist"; \
-	  saved_state="$$user_home/Library/Saved Application State/dev.tryomarchy.native.savedState"; \
-	  development_cache="$$user_home/Library/Caches/dev.tryomarchy.native.development"; \
-	  development_preferences="$$user_home/Library/Preferences/dev.tryomarchy.native.development.plist"; \
-	  development_saved_state="$$user_home/Library/Saved Application State/dev.tryomarchy.native.development.savedState"; \
+	  app_support="$$user_home/Library/Application Support/Try Nixarchy"; \
+	  cache="$$user_home/Library/Caches/dev.trynixarchy.native"; \
+	  preferences="$$user_home/Library/Preferences/dev.trynixarchy.native.plist"; \
+	  saved_state="$$user_home/Library/Saved Application State/dev.trynixarchy.native.savedState"; \
+	  development_cache="$$user_home/Library/Caches/dev.trynixarchy.native.development"; \
+	  development_preferences="$$user_home/Library/Preferences/dev.trynixarchy.native.development.plist"; \
+	  development_saved_state="$$user_home/Library/Saved Application State/dev.trynixarchy.native.development.savedState"; \
 	  echo "Removing persistent VM disks and app state from $$app_support..."; \
 	  rm -rf -- "$$app_support" "$$cache" "$$preferences" "$$saved_state" \
 	    "$$development_cache" "$$development_preferences" "$$development_saved_state"
@@ -339,7 +339,7 @@ clean-all:
 	       -o -name 'omarchy-audio-route-tests.*' \
 	       -o -name 'try-omarchy-space-estimate-*' \) \
 	    -exec rm -rf -- {} +
-	@echo 'Try Omarchy deep cleanup complete.'
+	@echo 'Try Nixarchy deep cleanup complete.'
 
 clean-guest: clean
 	@echo 'make clean-guest is now an alias for make clean.'

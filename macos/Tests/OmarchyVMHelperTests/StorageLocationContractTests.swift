@@ -21,7 +21,7 @@ struct StorageLocationContractTests {
     func defaultStateRoot() throws {
         let launcher = try source(named: "run-qemu-gpu.sh")
         #expect(launcher.contains(
-            "state_root=${\(StorageLocationPolicy.environmentKey):-\"$HOME/Library/Application Support/Try Omarchy/VM/v1\"}"
+            "state_root=${\(StorageLocationPolicy.environmentKey):-\"$HOME/Library/Application Support/Try Nixarchy/VM/v1\"}"
         ))
     }
 

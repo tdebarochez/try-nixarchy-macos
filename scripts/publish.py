@@ -13,7 +13,7 @@ import sys
 from release import VERSION, git, release_assets, verify_release_artifacts, write_dmg_digest
 
 
-REPOSITORY = "omacom/try-omarchy"
+REPOSITORY = "tdebarochez/try-nixarchy-macos"
 
 
 def gh(*arguments: str) -> str:
@@ -21,7 +21,7 @@ def gh(*arguments: str) -> str:
 
 
 def built_tag(root: Path) -> str:
-    app = root / "dist/release.noindex/Try Omarchy.app"
+    app = root / "dist/release.noindex/Try Nixarchy.app"
     try:
         info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     except (OSError, plistlib.InvalidFileException, ValueError) as error:

@@ -10,7 +10,7 @@ Three things update separately, and none of them needs a new VM.
 | The app | The launcher checks for new releases once a day, or use **Check for Updates…**. To update, quit the app and replace it with the new download. Your VM stays as it is |
 | The Mac integrations | Each app release brings a newer `try-omarchy` package. Omarchy installs it automatically at its next boot |
 
-Omarchy publishes for ARM on its `edge` channel only, so that's the channel Try Omarchy uses. Once Omarchy releases its Mac image on `stable`, Try Omarchy will move to `stable` too.
+Omarchy publishes for ARM on its `edge` channel only, so that's the channel Try Nixarchy uses. Once Omarchy releases its Mac image on `stable`, Try Nixarchy will move to `stable` too.
 
 ## Roll back an update
 
@@ -36,7 +36,7 @@ Avoid `snapper rollback` from a shell: in the VM it can leave Omarchy unable to 
 
 ## Where your VM lives
 
-The VM lives in `~/Library/Application Support/Try Omarchy/VM/v1`. Deleting or updating the app leaves it in place.
+The VM lives in `~/Library/Application Support/Try Nixarchy/VM/v1`. Deleting or updating the app leaves it in place.
 
 To manage it, shut down Omarchy and open **Manage…** in the launcher's **Virtual Machine** pane. From there you can:
 
@@ -71,13 +71,13 @@ Once you have everything you need, delete the old VM to free its disk space. Unt
 
 1. In the new VM, check that your files are there. The import copies your home folder's files and a few settings, but not the rest of `~/.config` or anything outside your home. Run `try-omarchy-import-previous --open` to browse the old VM and copy anything else you need, then `--close`. `try-omarchy-import-previous --packages --dry-run` lists any packages the old VM had that you haven't installed yet.
 2. Shut down Omarchy.
-3. In Finder, choose **Go → Go to Folder…** and open the VM folder: `~/Library/Application Support/Try Omarchy/VM/v1`, or the folder shown in **Manage…**. Move the `disks`, `boot` and `locks` folders to the Trash. They belong only to the old VM. Leave everything else alone: `shell`, `shell-factory` and `settings.json` are your new VM.
+3. In Finder, choose **Go → Go to Folder…** and open the VM folder: `~/Library/Application Support/Try Nixarchy/VM/v1`, or the folder shown in **Manage…**. Move the `disks`, `boot` and `locks` folders to the Trash. They belong only to the old VM. Leave everything else alone: `shell`, `shell-factory` and `settings.json` are your new VM.
 4. Empty the Trash to free the space. Until then, you can put the folders back.
 
 To delete them permanently from the Terminal instead, for the default folder:
 
 ```sh
-rm -rf ~/Library/"Application Support/Try Omarchy/VM/v1"/{disks,boot,locks}
+rm -rf ~/Library/"Application Support/Try Nixarchy/VM/v1"/{disks,boot,locks}
 ```
 
-To see how much space they use first, run `du -sh ~/Library/"Application Support/Try Omarchy/VM/v1"/{disks,boot,locks}`.
+To see how much space they use first, run `du -sh ~/Library/"Application Support/Try Nixarchy/VM/v1"/{disks,boot,locks}`.

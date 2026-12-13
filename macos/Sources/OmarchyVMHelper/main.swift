@@ -411,7 +411,7 @@ do {
             )
             ApplicationPresentation.installMainMenu(
                 in: application,
-                applicationName: "Try Omarchy",
+                applicationName: ProductName.defaultName,
                 actionsTarget: controller
             )
             application.delegate = controller

@@ -74,7 +74,7 @@ enum QEMUGPUStorageSpaceEstimate {
             in: .userDomainMask
         ).first else { return nil }
         return applicationSupport
-            .appendingPathComponent("Try Omarchy", isDirectory: true)
+            .appendingPathComponent(StorageLocationPolicy.workspaceDirectoryName, isDirectory: true)
             .standardizedFileURL
     }
 
@@ -396,12 +396,12 @@ struct MicrophoneLaunchDecision: Equatable {
         case .denied:
             Self(
                 allowsLaunch: true,
-                warning: "Microphone access is denied. Audio playback will continue, but guest recording is unavailable. Enable Try Omarchy in System Settings > Privacy & Security > Microphone, then relaunch."
+                warning: "Microphone access is denied. Audio playback will continue, but guest recording is unavailable. Enable \(ProductName.defaultName) in System Settings > Privacy & Security > Microphone, then relaunch."
             )
         case .restricted:
             Self(
                 allowsLaunch: true,
-                warning: "Microphone access is restricted by macOS policy. Audio playback will continue, but guest recording is unavailable. Ask the Mac administrator to allow microphone access for Try Omarchy."
+                warning: "Microphone access is restricted by macOS policy. Audio playback will continue, but guest recording is unavailable. Ask the Mac administrator to allow microphone access for \(ProductName.defaultName)."
             )
         case .notDetermined:
             Self(
@@ -423,12 +423,12 @@ struct CameraLaunchDecision: Equatable {
         case .denied:
             Self(
                 allowsLaunch: true,
-                warning: "Camera access is denied. Omarchy will continue without the Mac camera. Enable Try Omarchy in System Settings > Privacy & Security > Camera, then relaunch."
+                warning: "Camera access is denied. Omarchy will continue without the Mac camera. Enable \(ProductName.defaultName) in System Settings > Privacy & Security > Camera, then relaunch."
             )
         case .restricted:
             Self(
                 allowsLaunch: true,
-                warning: "Camera access is restricted by macOS policy. Omarchy will continue without the Mac camera. Ask the Mac administrator to allow camera access for Try Omarchy."
+                warning: "Camera access is restricted by macOS policy. Omarchy will continue without the Mac camera. Ask the Mac administrator to allow camera access for \(ProductName.defaultName)."
             )
         case .notDetermined:
             Self(

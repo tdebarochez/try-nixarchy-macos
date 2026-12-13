@@ -81,7 +81,7 @@ with (out / "events").open("a") as stream:
 assert sys.argv[1:] == ["--configuration", "production", "--dmg", "--kit",
     "--guest-dir", str(out / "guest"), "--sign-identity",
     "Developer ID Application: Release Tests (TEST)", "--notarize-profile", "test-profile"]
-app = out / "release.noindex/Try Omarchy.app"
+app = out / "release.noindex/Try Nixarchy.app"
 plist = app / "Contents/Info.plist"
 plist.parent.mkdir(parents=True, exist_ok=True)
 plist.write_bytes(plistlib.dumps({}))
@@ -109,7 +109,7 @@ kit_json = json.dumps({"format": 1, "version": os.environ.get("WRONG_KIT_VERSION
 part = out / "factory/omarchy-aarch64-edge.img.zst.001"
 part.parent.mkdir(exist_ok=True)
 part.write_text("image")
-url = f"https://github.com/omacom/try-omarchy/releases/download/{tag}/{part.name}"
+url = f"https://github.com/tdebarochez/try-nixarchy-macos/releases/download/{tag}/{part.name}"
 if os.environ.get("WRONG_FACTORY_URL"):
     url = url.replace(tag, "v0.0.1")
 manifest = app / "Contents/Resources/guest/download.json"
@@ -183,7 +183,7 @@ if os.environ.get("FAIL_KIT_CHECK"):
                          (self.root / "dist/events").read_text())
         self.assertTrue((self.root / "dist/TryOmarchy.dmg").exists())
         self.assertIn(f"Release DMG: {self.root.resolve() / 'dist/TryOmarchy.dmg'}", result.stdout)
-        app_info = plistlib.loads((self.root / "dist/release.noindex/Try Omarchy.app/Contents/Info.plist").read_bytes())
+        app_info = plistlib.loads((self.root / "dist/release.noindex/Try Nixarchy.app/Contents/Info.plist").read_bytes())
         self.assertEqual("1.2.3", app_info["CFBundleShortVersionString"])
         self.assertEqual("v1.2.3", app_info["TryOmarchyBuildDescribe"])
         self.assertIn("run make publish", result.stdout)

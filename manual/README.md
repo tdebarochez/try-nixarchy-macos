@@ -1,6 +1,6 @@
-# Try Omarchy manual
+# Try Nixarchy manual
 
-These guides cover what's specific to running Omarchy inside Try Omarchy. For Omarchy itself, see [the Omarchy manual](https://learn.omacom.io/2/the-omarchy-manual).
+These guides cover what's specific to running Omarchy inside Try Nixarchy. For Omarchy itself, see [the Omarchy manual](https://learn.omacom.io/2/the-omarchy-manual).
 
 - [Getting started](getting-started.md): install, first launch, the launcher, permissions
 - [Omarchy on a Mac](omarchy-on-a-mac.md): keyboard, clipboard, audio, camera, display, and what differs from real hardware

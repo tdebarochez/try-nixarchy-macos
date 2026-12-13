@@ -8,8 +8,8 @@
 | The camera or microphone doesn't work | Grant the permission in the launcher, or in **System Settings → Privacy & Security** |
 | Something broke after `omarchy update` | [Roll back to the snapshot from before the update](updates-and-data.md#roll-back-an-update) |
 | The desktop stays black after `omarchy update` | See [black desktop after an update](#black-desktop-after-an-update) |
-| After a restart or the first `omarchy update`, the window stays on the firmware text | Limine started the boot entry the VM's image was built with. Restart, click into the window as it appears and tap the down arrow key to show the boot menu. Pick the second **Omarchy** entry. Once Omarchy starts, an up-to-date Try Omarchy removes the old entry |
-| Omarchy doesn't boot, or hangs | Read the console log: `~/Library/Application Support/Try Omarchy/VM/v1/shell/console.log`. The previous launch's log is `console.log.1` |
+| After a restart or the first `omarchy update`, the window stays on the firmware text | Limine started the boot entry the VM's image was built with. Restart, click into the window as it appears and tap the down arrow key to show the boot menu. Pick the second **Omarchy** entry. Once Omarchy starts, an up-to-date Try Nixarchy removes the old entry |
+| Omarchy doesn't boot, or hangs | Read the console log: `~/Library/Application Support/Try Nixarchy/VM/v1/shell/console.log`. The previous launch's log is `console.log.1` |
 | Touch ID falls back to a password | Bring the Omarchy window to the front. If it keeps happening, check that `timedatectl` reports a synchronized clock |
 | SSH warns that the host key changed | A new VM has a new key. Run `ssh-keygen -R '[127.0.0.1]:2222'` |
 | The VM's external drive isn't connected | Connect it again, or switch back to the default folder when the app offers to |
@@ -36,5 +36,5 @@ To undo the update instead, [roll back to the snapshot from before it](updates-a
 ## Report a problem
 
 - **If it also happens on Omarchy on real hardware,** report it to [Omarchy](https://github.com/omacom/omarchy/issues).
-- **Otherwise,** open an [issue](https://github.com/omacom/try-omarchy/issues). Include your app version, macOS version and Mac model. Attach the console log if Omarchy failed to boot, after you've checked it for personal information.
+- **Otherwise,** open an [issue](https://github.com/tdebarochez/try-nixarchy-macos/issues). Include your app version, macOS version and Mac model. Attach the console log if Omarchy failed to boot, after you've checked it for personal information.
 - **Security problems** go through [SECURITY.md](../SECURITY.md), not a public issue.

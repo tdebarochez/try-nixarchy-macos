@@ -141,7 +141,7 @@ class BuildCacheTests(unittest.TestCase):
         self.assertLess(runtime, app)
         self.assertIn("Build output:", dry_run)
         self.assertIn(
-            str(REPOSITORY / "dist/app.noindex/Try Omarchy.app"), dry_run
+            str(REPOSITORY / "dist/app.noindex/Try Nixarchy.app"), dry_run
         )
 
         forced = subprocess.run(
@@ -170,7 +170,7 @@ class BuildCacheTests(unittest.TestCase):
         build_script = (REPOSITORY / "macos/build-app.sh").read_text()
         open_script = (REPOSITORY / "macos/open-qemu-gpu.sh").read_text()
         self.assertIn(
-            'app="$repo_dir/dist/app.noindex/Try Omarchy.app"',
+            'app="$repo_dir/dist/app.noindex/Try Nixarchy.app"',
             build_script,
         )
         self.assertIn(
@@ -180,7 +180,7 @@ class BuildCacheTests(unittest.TestCase):
         self.assertIn('rm -rf -- "$legacy_app"', build_script)
         self.assertNotIn(".metadata_never_index", build_script)
         self.assertIn(
-            'app="$repo_dir/dist/app.noindex/Try Omarchy.app"',
+            'app="$repo_dir/dist/app.noindex/Try Nixarchy.app"',
             open_script,
         )
 

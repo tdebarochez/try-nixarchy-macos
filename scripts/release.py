@@ -104,7 +104,7 @@ def validate_tag(root: Path, tag: str, head: str) -> bool:
 
 
 def verify_release_artifacts(root: Path, tag: str) -> None:
-    app = root / "dist/release.noindex/Try Omarchy.app"
+    app = root / "dist/release.noindex/Try Nixarchy.app"
     try:
         info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     except (OSError, plistlib.InvalidFileException, ValueError) as error:
@@ -144,7 +144,7 @@ def verify_release_artifacts(root: Path, tag: str) -> None:
         parts = manifest["parts"]
     except (OSError, ValueError, KeyError) as error:
         raise ValueError(f"the app has no factory download manifest: {error}") from error
-    prefix = f"https://github.com/omacom/try-omarchy/releases/download/{tag}/"
+    prefix = f"https://github.com/tdebarochez/try-nixarchy-macos/releases/download/{tag}/"
     for part in parts:
         name = part["url"].removeprefix(prefix)
         if name == part["url"] or "/" in name:

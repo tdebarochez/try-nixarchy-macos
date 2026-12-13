@@ -188,7 +188,7 @@ struct ApplicationPresentationTests {
             for: HelperError.io("the launcher is missing"), advice: LaunchFailureAlert.damagedAppAdvice
         )
         #expect(damaged.alertStyle == .critical)
-        #expect(damaged.messageText == "Try Omarchy can\u{2019}t start")
+        #expect(damaged.messageText == "Try Nixarchy can\u{2019}t start")
         #expect(damaged.informativeText.contains("the launcher is missing"))
         #expect(damaged.informativeText.hasSuffix(LaunchFailureAlert.damagedAppAdvice))
         #expect(damaged.buttons.map(\.title) == ["Quit"])

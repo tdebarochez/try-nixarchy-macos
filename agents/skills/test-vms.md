@@ -21,7 +21,7 @@ Each run's results, screenshots and logs are in `.build/e2e/<time>/`.
 
    ```sh
    OMARCHY_QEMU_GPU_STATE_ROOT=<vm>/state OMARCHY_QEMU_GPU_PORT_FORWARDS=tcp:<port>:22 \
-     "dist/app.noindex/Try Omarchy.app/Contents/Resources/scripts/run-qemu-gpu.sh"
+     "dist/app.noindex/Try Nixarchy.app/Contents/Resources/scripts/run-qemu-gpu.sh"
    ```
 
 2. Log in as root: `ssh -i <vm>/ssh-key -p <port> root@127.0.0.1`.

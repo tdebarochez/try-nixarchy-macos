@@ -5,6 +5,7 @@
 This repository is `try-nixarchy-macos`, a fork of [omacom/try-omarchy](https://github.com/omacom/try-omarchy) that launches Nixarchy instead of Omarchy. The `upstream` remote points at omacom. Nothing goes back upstream: follow its conventions so merges stay easy, not to send PRs there.
 
 - **Keep the fork's own files apart.** Prefer new files to edits of upstream files, so upstream merges don't conflict. The harness lives in `.claude/`, `.github/scripts/`, `.github/ISSUE_TEMPLATE/task.yml`, `.github/workflows/{issue,harness}.yml`, `tests/harness.test.sh`, the `try-nixarchy-macos` plugin (`.claude-plugin/`, `plugins/`) and this file.
+- **Write the fork's docs in `docs/nixarchy/`:** Nixarchy, the image, and how this fork differs from upstream. The rest of `docs/` stays as upstream wrote it, even where it says Try Omarchy, so merges resolve cleanly.
 - **Sync with upstream** with [agents/skills/sync-upstream.md](agents/skills/sync-upstream.md).
 
 # Workflow

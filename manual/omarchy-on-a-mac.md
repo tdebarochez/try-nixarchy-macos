@@ -1,6 +1,6 @@
 # Omarchy on a Mac
 
-Omarchy runs as it does on any computer. Try Omarchy connects it to your Mac in the following ways.
+Omarchy runs as it does on any computer. Try Nixarchy connects it to your Mac in the following ways.
 
 ## Keyboard and language
 

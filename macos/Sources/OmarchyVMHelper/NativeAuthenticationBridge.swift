@@ -234,7 +234,7 @@ final class SecureEnclaveAuthorizationSigner: HostAuthorizationSigning, @uncheck
                 for: .applicationSupportDirectory,
                 in: .userDomainMask
             )[0]
-            .appendingPathComponent("Try Omarchy", isDirectory: true)
+            .appendingPathComponent(StorageLocationPolicy.workspaceDirectoryName, isDirectory: true)
             .appendingPathComponent("Native Authentication Keys", isDirectory: true)
     }
 

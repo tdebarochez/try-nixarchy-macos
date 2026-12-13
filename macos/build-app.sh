@@ -80,8 +80,8 @@ macos_dir=$(cd "$(dirname "$0")" && pwd)
 repo_dir=$(cd "$macos_dir/.." && pwd -P)
 case "$configuration" in
   development)
-    bundle_identifier=dev.tryomarchy.native.development
-    app_display_name='Try Omarchy Dev'
+    bundle_identifier=dev.trynixarchy.native.development
+    app_display_name='Try Nixarchy Dev'
     (( build_dmg == 0 )) || {
       echo 'build-app: --dmg requires --configuration production' >&2
       exit 1
@@ -89,8 +89,8 @@ case "$configuration" in
     sign_identity=$(python3 "$macos_dir/development-sign-identity.py" "$sign_identity")
     ;;
   production)
-    bundle_identifier=dev.tryomarchy.native
-    app_display_name='Try Omarchy'
+    bundle_identifier=dev.trynixarchy.native
+    app_display_name='Try Nixarchy'
     [[ $sign_identity != auto ]] || {
       echo 'build-app: production requires --sign-identity (use - for an explicit ad-hoc test build)' >&2
       exit 1
@@ -101,16 +101,16 @@ case "$configuration" in
         echo 'build-app: production downloads the factory from the release of HEAD'"'"'s vX.Y.Z tag; tag HEAD or pass --factory-download-url' >&2
         exit 1
       }
-      factory_download_url="https://github.com/omacom/try-omarchy/releases/download/$release_tag/"
+      factory_download_url="https://github.com/tdebarochez/try-nixarchy-macos/releases/download/$release_tag/"
     fi
     ;;
   *) usage ;;
 esac
 helper="$macos_dir/.build/release/omarchy-vm-helper"
 legacy_app="$repo_dir/dist/Try Omarchy.app"
-app="$repo_dir/dist/app.noindex/Try Omarchy.app"
+app="$repo_dir/dist/app.noindex/Try Nixarchy.app"
 if [[ $configuration == production ]]; then
-  app="$repo_dir/dist/release.noindex/Try Omarchy.app"
+  app="$repo_dir/dist/release.noindex/Try Nixarchy.app"
 fi
 contents="$app/Contents"
 bundled_qemu="$contents/Resources/runtime/bin/Try Omarchy"

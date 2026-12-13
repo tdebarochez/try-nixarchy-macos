@@ -446,7 +446,7 @@ launcher_log()
 # A folder the configuration names is the VM, whatever folder Try Omarchy
 # chose, even when that choice cannot be read. With no folder named, the choice
 # decides, and one that cannot be read stops the run.
-pointer_folder = scratch / "home/Library/Application Support/Try Omarchy"
+pointer_folder = scratch / "home/Library/Application Support/Try Nixarchy"
 pointer_folder.mkdir(mode=0o700, parents=True)
 pointer = pointer_folder / "storage-location.json"
 other = scratch / "chosen"

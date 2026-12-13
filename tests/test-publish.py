@@ -34,7 +34,7 @@ elif args[:3] == ["api", "-X", "PATCH"]:
 elif args[:2] == ["release", "create"]:
     state["releases"].append({"id": 99, "name": args[args.index("--title") + 1], "tag_name": args[2], "draft": True})
 elif args[:2] == ["release", "view"]:
-    print(f"https://github.com/omacom/try-omarchy/releases/tag/{args[2]}")
+    print(f"https://github.com/tdebarochez/try-nixarchy-macos/releases/tag/{args[2]}")
 save()
 '''
 
@@ -73,13 +73,13 @@ class PublishTests(unittest.TestCase):
 
     def build(self, tag: str, factory_tag: str | None = None) -> None:
         dist = self.root / "dist"
-        app = dist / "release.noindex/Try Omarchy.app/Contents"
+        app = dist / "release.noindex/Try Nixarchy.app/Contents"
         (app / "Resources/guest").mkdir(parents=True, exist_ok=True)
         (app / "Info.plist").write_bytes(plistlib.dumps({
             "CFBundleShortVersionString": tag.removeprefix("v"), "TryOmarchyBuildDescribe": tag}))
         (dist / "factory").mkdir(exist_ok=True)
         (dist / "factory/omarchy-aarch64-edge.img.zst.001").write_text("image")
-        url = f"https://github.com/omacom/try-omarchy/releases/download/{factory_tag or tag}/omarchy-aarch64-edge.img.zst.001"
+        url = f"https://github.com/tdebarochez/try-nixarchy-macos/releases/download/{factory_tag or tag}/omarchy-aarch64-edge.img.zst.001"
         (app / "Resources/guest/download.json").write_text(json.dumps({"parts": [{"url": url, "bytes": 5}]}))
         (dist / "TryOmarchy.dmg").write_text("dmg")
         (dist / "kit.noindex").mkdir(exist_ok=True)
@@ -120,9 +120,9 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.remote_tag())
         create = next(call for call in self.calls() if call[:2] == ["release", "create"])
-        self.assertEqual(["release", "create", "v1.2.3", "--repo", "omacom/try-omarchy", "--draft",
+        self.assertEqual(["release", "create", "v1.2.3", "--repo", "tdebarochez/try-nixarchy-macos", "--draft",
                           "--verify-tag", "--title", "v1.2.3", *self.assets()], create)
-        self.assertIn("Draft ready: https://github.com/omacom/try-omarchy/releases/tag/v1.2.3", result.stdout)
+        self.assertIn("Draft ready: https://github.com/tdebarochez/try-nixarchy-macos/releases/tag/v1.2.3", result.stdout)
 
     def test_the_dmg_digest_checks_with_shasum(self) -> None:
         result = self.publish()
@@ -137,14 +137,14 @@ class PublishTests(unittest.TestCase):
         self.set_releases([{"id": 7, "name": "v1.2.3", "tag_name": "v1.2.3", "draft": True}])
         result = self.publish("--kit")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn(["release", "upload", "v1.2.3", "--repo", "omacom/try-omarchy", "--clobber",
+        self.assertIn(["release", "upload", "v1.2.3", "--repo", "tdebarochez/try-nixarchy-macos", "--clobber",
                        *self.assets(kit=True)], self.calls())
 
     def test_uploads_to_the_existing_draft_for_the_tag(self) -> None:
         self.set_releases([{"id": 7, "name": "1.2.3 notes", "tag_name": "v1.2.3", "draft": True}])
         result = self.publish()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn(["release", "upload", "v1.2.3", "--repo", "omacom/try-omarchy", "--clobber", *self.assets()],
+        self.assertIn(["release", "upload", "v1.2.3", "--repo", "tdebarochez/try-nixarchy-macos", "--clobber", *self.assets()],
                       self.calls())
         self.assertFalse(any(call[:2] == ["release", "create"] for call in self.calls()))
 
@@ -153,7 +153,7 @@ class PublishTests(unittest.TestCase):
         result = self.publish()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         calls = self.calls()
-        patch = ["api", "-X", "PATCH", "repos/omacom/try-omarchy/releases/415651654", "-f", "tag_name=v1.2.3"]
+        patch = ["api", "-X", "PATCH", "repos/tdebarochez/try-nixarchy-macos/releases/415651654", "-f", "tag_name=v1.2.3"]
         self.assertIn(patch, calls)
         self.assertLess(calls.index(patch), next(i for i, call in enumerate(calls) if call[:2] == ["release", "upload"]))
 

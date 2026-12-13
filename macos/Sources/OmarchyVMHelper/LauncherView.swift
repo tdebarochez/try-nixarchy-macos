@@ -561,7 +561,7 @@ private struct WhatsNewSheet: View {
             VStack(spacing: 8) {
                 OmarchyAppTile(size: 64)
                     .accessibilityHidden(true)
-                Text("What’s New in Try Omarchy \(WhatsNew.version.major).\(WhatsNew.version.minor)")
+                Text("What’s New in \(ProductName.defaultName) \(WhatsNew.version.major).\(WhatsNew.version.minor)")
                     .font(.title2.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                 Text("You can change these anytime in Settings.")
