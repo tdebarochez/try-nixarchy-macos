@@ -243,12 +243,12 @@ mkdir -p \
   "$contents/Resources/scripts"
 bash "$macos_dir/network-helper/build.sh" "$contents/Resources/network"
 mkdir -p "$contents/Library/LaunchDaemons"
-install -m 0644 "$macos_dir/network-helper/dev.tryomarchy.network.plist" "$contents/Library/LaunchDaemons/dev.tryomarchy.network.plist"
-python3 - "$contents/Library/LaunchDaemons/dev.tryomarchy.network.plist" <<'PYTHON'
+install -m 0644 "$macos_dir/network-helper/dev.trynixarchy.network.plist" "$contents/Library/LaunchDaemons/dev.trynixarchy.network.plist"
+python3 - "$contents/Library/LaunchDaemons/dev.trynixarchy.network.plist" <<'PYTHON'
 import os, plistlib, sys
 from pathlib import Path
 path = Path(sys.argv[1])
-service = os.environ.get("OMARCHY_NETWORK_SERVICE_NAME", "dev.tryomarchy.network")
+service = os.environ.get("OMARCHY_NETWORK_SERVICE_NAME", "dev.trynixarchy.network")
 value = plistlib.loads(path.read_bytes())
 value["Label"] = service
 value["MachServices"] = {service: True}

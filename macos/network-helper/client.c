@@ -7,7 +7,7 @@
 #include <xpc/xpc.h>
 
 #ifndef NETWORK_SERVICE_NAME
-#define NETWORK_SERVICE_NAME "dev.tryomarchy.network"
+#define NETWORK_SERVICE_NAME "dev.trynixarchy.network"
 #endif
 #include "payload-check.h"
 

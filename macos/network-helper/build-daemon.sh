@@ -16,7 +16,7 @@ python3 - "$daemon" "$resources" "$header_dir/network-build.h" <<'PY'
 import hashlib,json,os,re,subprocess,sys
 from pathlib import Path
 daemon,resources=Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve()
-service=os.environ.get("OMARCHY_NETWORK_SERVICE_NAME", "dev.tryomarchy.network")
+service=os.environ.get("OMARCHY_NETWORK_SERVICE_NAME", "dev.trynixarchy.network")
 if not re.fullmatch(r"[A-Za-z0-9]+(?:[.][A-Za-z0-9-]+)+", service): raise SystemExit("Invalid networking service name")
 location=os.path.relpath(resources,daemon.parent)
 if not re.fullmatch(r"[A-Za-z0-9 ._/-]+", location): raise SystemExit("Invalid networking resources location")

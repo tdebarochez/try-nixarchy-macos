@@ -33,6 +33,16 @@ struct NetworkServiceLayoutTests {
         func remove() { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
     }
 
+    @Test func theFullAppJobIsTryNixarchysOwn() throws {
+        let template = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("network-helper/\(NetworkServiceLayout.fullAppJobName)")
+        let job = try #require(try PropertyListSerialization.propertyList(
+            from: Data(contentsOf: template), format: nil) as? [String: Any])
+        #expect(job["Label"] as? String == "dev.trynixarchy.network")
+        #expect(job["MachServices"] as? [String: Bool] == ["dev.trynixarchy.network": true])
+    }
+
     @Test func theFullAppRegistersItsOwnDaemon() throws {
         let bundle = try Bundle()
         defer { bundle.remove() }
