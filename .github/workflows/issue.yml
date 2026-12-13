@@ -1,0 +1,41 @@
+# GitHub cannot refuse an issue, so a task issue that fails the check gets the
+# needs-template label and one comment saying what is wrong; both are updated
+# when the issue is fixed. Issue workflows run from the default branch.
+name: issue
+
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+
+jobs:
+  template:
+    if: contains(github.event.issue.labels.*.name, 'task')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: issue-${{ github.event.issue.number }}
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      BODY: ${{ github.event.issue.body }}
+      LABELS: ${{ join(github.event.issue.labels.*.name, ' ') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the sections
+        run: |
+          if body=$(printf '%s\n' "$BODY" | .github/scripts/check-issue.sh); then
+            if [[ " $LABELS " == *" needs-template "* ]]; then
+              gh issue edit "$NUMBER" --remove-label needs-template
+              gh issue comment "$NUMBER" --edit-last --body "The sections now follow the template."
+            fi
+            exit 0
+          fi
+          gh label create needs-template --color D93F0B --description "Task issue does not follow the template in CLAUDE.md" 2> /dev/null || true
+          gh issue edit "$NUMBER" --add-label needs-template
+          printf 'This task issue does not follow the template in [CLAUDE.md](https://github.com/%s/blob/main/CLAUDE.md#github-issues).\n\n%s\n' "$GH_REPO" "$body" > "$RUNNER_TEMP/comment"
+          gh issue comment "$NUMBER" --edit-last --create-if-none --body-file "$RUNNER_TEMP/comment"
+          echo "::warning::Issue #$NUMBER does not follow the template"

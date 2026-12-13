@@ -1,0 +1,50 @@
+#!/bin/sh
+set -u
+cd "$(dirname "$0")/.." || exit 1
+check=.github/scripts/check-issue.sh
+fail=0
+expect() {
+  if [ "$1" = "$2" ]; then echo "ok   $3"; else echo "FAIL $3 (exit $2, expected $1)"; fail=1; fi
+}
+
+form=$(sed -nE 's/^ +label: +//p' .github/ISSUE_TEMPLATE/task.yml | sed 's/^/### /')
+printf '%s\n' "$form" | "$check" > /dev/null; expect 0 $? "the Task form's labels pass the checker"
+
+full=$(printf '## %s\ntext\n\n' Intent 'Success criteria' 'Out of scope' 'Implementation plan' 'Test plan' Context)
+printf '%s\n' "$full" | "$check" > /dev/null; expect 0 $? "a body with every section passes"
+printf '%s\n' "$full" | grep -v '^## Test plan' | "$check" > /dev/null; expect 1 $? "a missing section fails"
+printf '%s\n' "$full" | sed 's/Intent/Context/' | "$check" > /dev/null; expect 1 $? "a repeated section fails"
+
+hook() { jq -n --arg c "$1" --arg d "$PWD" '{tool_name:"Bash",tool_input:{command:$c},cwd:$d}' | .claude/hooks/check-issue.sh 2> /dev/null; }
+body=$(mktemp); printf '%s\n' "$full" > "$body"
+bad=$(mktemp); echo '## Intent' > "$bad"
+fork="--repo tdebarochez/try-nixarchy-macos"
+hook "gh issue create $fork --body-file $body"; expect 0 $? "the hook accepts a valid body file"
+hook "gh issue edit 3 --add-label task"; expect 0 $? "the hook ignores an edit that keeps the body"
+hook "gh issue create $fork --body 'x'"; expect 2 $? "the hook refuses an inline body"
+hook "printf 'x\\c'; gh issue create $fork --body 'x'"; expect 2 $? "a backslash escape does not hide the command"
+hook "/opt/homebrew/bin/gh issue create $fork --body 'x'"; expect 2 $? "a full path to gh does not hide the command"
+hook "echo \`gh issue create $fork --body 'x'\`"; expect 2 $? "backticks do not hide the command"
+hook "gh issue create $fork --body-file $body && gh issue edit 1 --body 'x'"; expect 2 $? "an inline body chained after a valid one is refused"
+hook "gh issue create $fork --body-file $body && gh issue edit 1 --body-file $bad"; expect 2 $? "every body file is checked"
+hook "gh issue create --body-file $body"; expect 2 $? "create without --repo is refused"
+hook "gh issue create -R omacom/try-omarchy --body-file $body"; expect 2 $? "create on omacom is refused"
+hook "sh -c 'gh issue create $fork --body x'"; expect 2 $? "a single quote does not hide the command"
+hook "bash -c \"gh issue create $fork --body x\""; expect 2 $? "a double quote does not hide the command"
+hook "gh issue create --repo github.com/omacom/try-omarchy --body-file $body"; expect 2 $? "a host before omacom is refused"
+hook "gh issue create --repo OmaCom/try-omarchy --body-file $body"; expect 2 $? "omacom in another case is refused"
+hook "gh issue create --repo someone/else --body-file $body"; expect 2 $? "create on a repo other than the fork is refused"
+hook "gh issue create $fork --body-file $body && gh issue create -R someone/else --body-file $body"; expect 2 $? "every create in a chain must name the fork"
+hook "gh issue create --repo=github.com/TdeBarochez/Try-Nixarchy-Macos --body-file $body"; expect 0 $? "the fork with a host, in any case, is accepted"
+hook "gh issue create -R 'tdebarochez/try-nixarchy-macos' --body-file $body"; expect 0 $? "the fork in quotes is accepted"
+hook "gh issue edit 1 -b\"x\""; expect 2 $? "an inline body attached to -b is refused"
+hook "gh issue create $fork -F$body"; expect 0 $? "a valid body file attached to -F is accepted"
+hook "gh issue create $fork -F$bad"; expect 2 $? "a body file attached to -F is checked"
+rm -f "$body" "$bad"
+
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+worktree() { jq -n --arg c "$1" --arg d "$main" '{tool_name:"Bash",tool_input:{command:$c},cwd:$d}' | .claude/hooks/require-worktree.sh 2> /dev/null; }
+worktree "git status"; expect 0 $? "git status in the main checkout is allowed"
+worktree "sh -c 'git reset --hard'"; expect 2 $? "a quote does not hide a git command in the main checkout"
+
+exit $fail

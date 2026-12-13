@@ -1,1 +1,46 @@
 @AGENTS.md
+
+# This fork
+
+This repository is `try-nixarchy-macos`, a fork of [omacom/try-omarchy](https://github.com/omacom/try-omarchy) that launches Nixarchy instead of Omarchy. The `upstream` remote points at omacom. Nothing goes back upstream: follow its conventions so merges stay easy, not to send PRs there.
+
+- **Keep the fork's own files apart.** Prefer new files to edits of upstream files, so upstream merges don't conflict. The harness lives in `.claude/`, `.github/scripts/`, `.github/ISSUE_TEMPLATE/task.yml`, `.github/workflows/{issue,harness}.yml`, `tests/harness.test.sh` and this file.
+- **Sync with upstream** with [agents/skills/sync-upstream.md](agents/skills/sync-upstream.md).
+
+# Workflow
+
+Never switch branches, pull, stash, reset or clean up in the main checkout, and leave other worktrees and branches alone.
+
+Every new task runs in its own worktree: call EnterWorktree with a short task name before the first edit. A hook refuses edits, and git commands that change the checkout, in the main checkout.
+
+When the task is done, stop and ask the user to type `/ship`: it commits, pushes, opens the PR against `main` of this fork and watches it until merged. Claude cannot start `/ship` itself. Once the PR is merged, ExitWorktree with `remove`.
+
+Commit subjects and PR titles follow upstream: they say what changes for the user, for example `Keep audio playing after the Mac sleeps`.
+
+# GitHub issues
+
+Issues go to this fork, never to omacom.
+
+Write task issues in English, with a title that says what changes for the user, the `task` label, and these sections in this order. Keep every section, even if it holds one line; write "None" rather than drop one. Write the body to a file and pass it with `gh issue create --repo tdebarochez/try-nixarchy-macos --label task --body-file <literal path>`.
+
+Three things enforce it, all on `.github/scripts/check-issue.sh`: a hook refuses `gh issue create`/`edit` with a body that fails it or that does not come from a file, and `gh issue create` without `--repo` or on omacom; the `issue` workflow labels a `task` issue that fails it `needs-template` and comments what is wrong; and on github.com the `Task` form has the same sections. Bug reports and change proposals from people keep upstream's templates and are not checked.
+
+```markdown
+## Intent
+What should change and why, in two or three sentences, from the user's point of view.
+
+## Success criteria
+- [ ] Observable outcomes that say the issue is done, each one checkable.
+
+## Out of scope
+- What this issue deliberately leaves out, and where it goes instead if known.
+
+## Implementation plan
+1. Files and steps, in order.
+
+## Test plan
+- Commands or cases that prove each success criterion: `make test`, `make e2e`, CI.
+
+## Context
+Links (issues, PRs, commits, upstream), measurements, and constraints found so far.
+```

@@ -1,0 +1,30 @@
+name: harness
+
+on:
+  pull_request:
+    paths:
+      - .claude/**
+      - .github/scripts/**
+      - .github/ISSUE_TEMPLATE/**
+      - .github/workflows/harness.yml
+      - tests/harness.test.sh
+  push:
+    branches: [main]
+    paths:
+      - .claude/**
+      - .github/scripts/**
+      - .github/ISSUE_TEMPLATE/**
+      - .github/workflows/harness.yml
+      - tests/harness.test.sh
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -S warning .claude/hooks/*.sh .github/scripts/*.sh tests/harness.test.sh
+      - run: tests/harness.test.sh
