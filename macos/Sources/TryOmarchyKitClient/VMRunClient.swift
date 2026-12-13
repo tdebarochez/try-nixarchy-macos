@@ -45,18 +45,18 @@ public final class VMRunClient: @unchecked Sendable {
         operatingSystem: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion
     ) -> VMRunError? {
         guard operatingSystem.majorVersion >= 15 else {
-            return VMRunError(code: .macOSTooOld, message: "Omarchy in a window needs macOS 15 or newer.")
+            return VMRunError(code: .macOSTooOld, message: "\(GuestSystem.name) in a window needs macOS 15 or newer.")
         }
         #if arch(arm64)
         var supported: Int32 = 0
         var size = MemoryLayout<Int32>.size
         guard sysctlbyname("kern.hv_support", &supported, &size, nil, 0) == 0, supported == 1 else {
             return VMRunError(code: .hypervisorUnavailable,
-                              message: "This Mac does not offer the virtualization Omarchy needs.")
+                              message: "This Mac does not offer the virtualization \(GuestSystem.name) needs.")
         }
         return nil
         #else
-        return VMRunError(code: .hypervisorUnavailable, message: "Omarchy in a window needs an Apple Silicon Mac.")
+        return VMRunError(code: .hypervisorUnavailable, message: "\(GuestSystem.name) in a window needs an Apple Silicon Mac.")
         #endif
     }
 
@@ -89,7 +89,7 @@ public final class VMRunClient: @unchecked Sendable {
         _ = fcntl(inputPipe.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
 
         let run = try lock.withLock { () -> Int in
-            guard finished else { throw VMRunError(code: .launchFailed, message: "Omarchy is already running.") }
+            guard finished else { throw VMRunError(code: .launchFailed, message: "\(GuestSystem.name) is already running.") }
             self.run += 1
             self.process = process
             self.input = inputPipe.fileHandleForWriting
@@ -141,7 +141,7 @@ public final class VMRunClient: @unchecked Sendable {
                 self.process = nil
                 self.input = nil
             }
-            throw VMRunError(code: .launchFailed, message: "Could not start Omarchy: \(error.localizedDescription)")
+            throw VMRunError(code: .launchFailed, message: "Could not start \(GuestSystem.name):\(error.localizedDescription)")
         }
         try? inputPipe.fileHandleForWriting.write(contentsOf: configurationLine)
     }
@@ -230,7 +230,7 @@ public final class VMRunClient: @unchecked Sendable {
             return !protocolFailed
         }
         guard first else { return }
-        deliver(.error(VMRunError(code: .launchFailed, message: "Omarchy's helper sent an unexpected message.")))
+        deliver(.error(VMRunError(code: .launchFailed, message: "\(GuestSystem.name)'s helper sent an unexpected message.")))
         terminate()
     }
 

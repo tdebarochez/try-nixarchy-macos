@@ -312,7 +312,7 @@ final class SecureEnclaveAuthorizationSigner: HostAuthorizationSigning, @uncheck
 
     private func authenticate(reason: String) -> LAContext? {
         let context = LAContext()
-        context.localizedCancelTitle = "Return to Omarchy"
+        context.localizedCancelTitle = "Return to \(ProductName.guestName)"
         context.localizedFallbackTitle = ""
         context.touchIDAuthenticationAllowableReuseDuration = 0
 

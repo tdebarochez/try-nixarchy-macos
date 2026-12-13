@@ -130,12 +130,10 @@ class BuildCacheTests(unittest.TestCase):
             stderr=subprocess.STDOUT,
             text=True,
         ).stdout
-        package = dry_run.index(" guest-package --")
-        guest = dry_run.index(" guest --")
+        guest = dry_run.index("guest/nixarchy/fetch.sh")
         runtime = dry_run.index(" runtime --")
         app = dry_run.index(" app --")
-        self.assertLess(package, guest)
-        self.assertIn("--factory-only", dry_run[guest:runtime])
+        self.assertNotIn(" guest-package --", dry_run)
         self.assertIn('OMARCHY_DOWNLOAD_CACHE="' + str(REPOSITORY / ".build/downloads") + '"', dry_run)
         self.assertLess(guest, runtime)
         self.assertLess(runtime, app)
@@ -152,7 +150,7 @@ class BuildCacheTests(unittest.TestCase):
             stderr=subprocess.STDOUT,
             text=True,
         ).stdout
-        self.assertEqual(4, forced.count('OMARCHY_FORCE_BUILD="1"'))
+        self.assertEqual(2, forced.count('OMARCHY_FORCE_BUILD="1"'))
         self.assertIn("stage-uefi-firmware.sh", forced)
 
         invalid_release = subprocess.run(
@@ -365,8 +363,7 @@ class BuildCacheTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             for relative in (
-                "macos/Info.plist", "LICENSE", ".build/state/guest.json",
-                ".build/state/runtime.json", "dist/guest/factory.json",
+                "macos/Info.plist", "LICENSE", ".build/state/runtime.json", "dist/guest/factory.json",
                 "dist/guest/SHA256SUMS",
                 *(f"macos/.build/qemu-gpu-runtime/{name}" for name in build_cache.RUNTIME_FILES),
             ):

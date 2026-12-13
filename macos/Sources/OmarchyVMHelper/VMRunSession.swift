@@ -150,7 +150,7 @@ final class VMRunSession {
     /// stopped if the VM is still running when it elapses.
     func powerDown(forceAfter: TimeInterval? = nil) throws {
         guard isRunning, reachedStart, let qmpSocketPath else {
-            throw HelperError.io("Omarchy is not running.")
+            throw HelperError.io("\(ProductName.guestName) is not running.")
         }
         let connection = try QMPConnection(socketPath: qmpSocketPath, identifierPrefix: "shutdown")
         _ = try connection.execute("system_powerdown")

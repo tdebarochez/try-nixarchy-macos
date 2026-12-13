@@ -114,7 +114,7 @@ struct StartMenuPresentationTests {
         #expect(!disabled.isGranted)
         #expect(disabled.compactDetailLines == [
             "Mac folder: ~/Projects/demo",
-            "In Omarchy: Off",
+            "In Nixarchy: Off",
         ])
         #expect(disabled.toggleActionTitle == "Turn On")
 
@@ -129,7 +129,7 @@ struct StartMenuPresentationTests {
         #expect(enabled.isGranted)
         #expect(enabled.compactDetailLines == [
             "Mac folder: ~/Projects/demo",
-            "In Omarchy: ~/demo",
+            "In Nixarchy: ~/demo",
         ])
         #expect(enabled.toggleActionTitle == "Turn Off")
 
@@ -160,7 +160,7 @@ struct StartMenuPresentationTests {
         #expect(single.grantedStatusLabel == "●  1 Port")
         #expect(single.compactDetailLines == [
             "Mac: localhost:2222",
-            "Omarchy: port 22 · TCP",
+            "Nixarchy: port 22 · TCP",
         ])
 
         let multiple = StartMenuPresentation.portForwarding(mappings: [
@@ -178,9 +178,9 @@ struct StartMenuPresentationTests {
     @Test("immersive guidance distinguishes windowed and fullscreen launch")
     func immersiveGuidance() {
         #expect(StartMenuPresentation.immersiveDetail(isEnabled: true)
-            == "Omarchy opens Full Screen with the Mac menu bar and Dock hidden.")
+            == "Nixarchy opens Full Screen with the Mac menu bar and Dock hidden.")
         #expect(StartMenuPresentation.immersiveDetail(isEnabled: false)
-            == "Omarchy opens in a window with the Mac menu bar and Dock available.")
+            == "Nixarchy opens in a window with the Mac menu bar and Dock available.")
     }
 
     @Test("displays guidance says how many displays Full Screen covers")
@@ -193,7 +193,7 @@ struct StartMenuPresentationTests {
     @Test("camera notch guidance says where Full Screen ends")
     func notchGuidance() {
         #expect(StartMenuPresentation.notchDetail(isEnabled: true)
-            == "Full Screen fills the area beside the notch, with Omarchy’s bar around it.")
+            == "Full Screen fills the area beside the notch, with Nixarchy’s bar around it.")
         #expect(StartMenuPresentation.notchDetail(isEnabled: false)
             == "Full Screen stays below the notch, like other Mac apps.")
     }

@@ -143,7 +143,7 @@ struct ShellGuestPresentation: Equatable {
 
     static func make(record: ShellGuestStatusRecord?, bundledPackage: String?) -> Self {
         guard let report = record?.report else {
-            return Self(lines: ["Versions appear after Omarchy starts"], isCurrent: true)
+            return Self(lines: ["Versions appear after \(ProductName.guestName) starts"], isCurrent: true)
         }
         let system = [report.omarchy.map { "Omarchy \($0)" }, report.channel].compactMap { $0 }
         var integrations = report.package.map { "Integrations \($0)" }

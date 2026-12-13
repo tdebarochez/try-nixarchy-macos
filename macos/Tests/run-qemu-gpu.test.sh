@@ -299,6 +299,24 @@ output=$(launch) && fail "an unknown storage layout launched"
 assert_contains "$output" "this VM uses a storage layout this version does not know"
 mv "$test_root/vm.json" "$state/shell/vm.json"
 
+# --- a VM keeps the system it was made from ------------------------------------------
+assert_contains "$(cat "$state/shell/vm.json")" '"system":"Omarchy"'
+cp "$state/shell/vm.json" "$test_root/vm.json"
+cp "$resources/guest/factory.json" "$test_root/factory.json"
+/usr/bin/plutil -insert channel -string nixarchy-release "$resources/guest/factory.json"
+output=$(launch) && fail "an Omarchy VM launched from the Nixarchy factory"
+assert_contains "$output" "run-qemu-gpu: this VM was made from Omarchy and this app starts Nixarchy; reset the VM to start Nixarchy"
+printf '{"format":1,"kind":"upstream-shell-vm"}\n' >"$state/shell/vm.json"
+output=$(launch) && fail "a VM from before vm.json named its system launched from the Nixarchy factory"
+assert_contains "$output" "this VM was made from Omarchy"
+rm "$state/shell/vm.json"
+output=$(launch) && fail "a VM from before vm.json launched from the Nixarchy factory"
+assert_contains "$output" "this VM was made from Omarchy"
+printf '{"format":1,"kind":"upstream-shell-vm","system":"Nixarchy"}\n' >"$state/shell/vm.json"
+output=$(launch) || fail "a Nixarchy VM did not launch from the Nixarchy factory: $output"
+mv "$test_root/factory.json" "$resources/guest/factory.json"
+mv "$test_root/vm.json" "$state/shell/vm.json"
+
 # --- immersive mode gets one virtio-gpu head per Mac display ------------------------
 output=$(launch)
 assert_contains "$output" "virtio-gpu-gl-pci,id=omarchy-gpu,max_outputs=1,xres=3024,yres=1964,"

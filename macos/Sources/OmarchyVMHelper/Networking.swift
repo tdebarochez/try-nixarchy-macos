@@ -122,10 +122,10 @@ enum NetworkStartupFailure {
         }
         if standardError.contains("Another bridged session is still active or finishing cleanup.") ||
             standardError.contains("Another bridged Try Omarchy session is active, or its lock is unavailable.") {
-            return "Another bridged Omarchy VM is running or finishing shutdown. Shut it down and wait a moment, or choose NAT for this VM."
+            return "Another bridged \(ProductName.guestName) VM is running or finishing shutdown. Shut it down and wait a moment, or choose NAT for this VM."
         }
         if standardError.contains("Bridged networking could not start.") {
-            return "Bridged networking could not start. Shut down any bridged Omarchy VM, then use Set Up / Repair Networking, or choose NAT."
+            return "Bridged networking could not start. Shut down any bridged \(ProductName.guestName) VM, then use Set Up / Repair Networking, or choose NAT."
         }
         return nil
     }

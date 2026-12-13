@@ -171,7 +171,6 @@ def component_files(root: Path, component: str) -> list[Path]:
         paths.extend(
             [
                 root / "LICENSE",
-                root / ".build/state/guest.json",
                 root / ".build/state/runtime.json",
                 root / "dist/guest/factory.json",
                 root / "dist/guest/SHA256SUMS",
@@ -446,12 +445,17 @@ def validate_runtime(root: Path, previous: dict[str, Any] | None) -> dict[str, A
 
 def validate_app(root: Path, previous: dict[str, Any] | None) -> dict[str, Any]:
     app = root / "dist/app.noindex/Try Nixarchy.app"
+    guest = app / "Contents/Resources/guest"
+    try:
+        disk = Path(json.loads((guest / "factory.json").read_text())["compressed"]["path"]).name
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError) as error:
+        raise CacheError("app bundle is missing or unsafe") from error
     required = [
         app / "Contents/MacOS/omarchy-vm-helper",
         app / "Contents/Resources/TryOmarchy.icns",
         app / "Contents/Resources/runtime/bin/Try Omarchy",
-        app / "Contents/Resources/guest/factory.json",
-        app / f"Contents/Resources/guest/{GUEST_FACTORY_DISK}",
+        guest / "factory.json",
+        guest / disk,
         app / "Contents/Resources/firmware/edk2-aarch64-code.fd",
     ]
     if (

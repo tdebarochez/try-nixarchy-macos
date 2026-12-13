@@ -50,6 +50,12 @@ in
   services.xserver.xkb.layout = "us";
   console.useXkbConfig = true;
 
+  # A VM has no physical power button: QEMU presses it only when the Mac app
+  # shuts the VM down (quitting, Restart). nixarchy ignores the key so its power
+  # menu can answer it (mkDefault), which left the app to kill the VM after 60 s.
+  # The try-omarchy package overrides Omarchy the same way.
+  services.logind.settings.Login.HandlePowerKey = "poweroff";
+
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
   services.pipewire = {

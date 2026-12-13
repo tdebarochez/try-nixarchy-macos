@@ -722,7 +722,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
     private func shutDownForSettings(_ action: VMRunLifecycle.SettingsAction) {
         guard session.isRunning, session.reachedStart, !lifecycle.isStopping else { return }
         guard !session.pausedForHostSleep else {
-            startMenuWindow?.shutdownDidFail("Wait for Omarchy to resume after Mac sleep, then try again.")
+            startMenuWindow?.shutdownDidFail("Wait for \(ProductName.guestName) to resume after Mac sleep, then try again.")
             return
         }
         session.requestSettingsAction(action)
@@ -848,7 +848,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
         guard !session.isRunning, storageEnvironmentOverride == nil,
               let root = startupPreferenceRoot(), root.path == source,
               let executable = Bundle.main.executableURL else {
-            completion("Shut down Omarchy before relocating its VM. Environment overrides must be removed first.")
+            completion("Shut down \(ProductName.guestName) before relocating its VM. Environment overrides must be removed first.")
             return
         }
         // A separate process owns POSIX locks, so unrelated UI file reads
@@ -889,7 +889,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
 
     private func deleteStorageLocation(_ source: String, identity: String, completion: @escaping (String?) -> Void) {
         guard storageEnvironmentOverride == nil, startupPreferenceRoot()?.path == source else {
-            completion("Shut down Omarchy before deleting its VM. The selected VM must match the confirmed folder.")
+            completion("Shut down \(ProductName.guestName) before deleting its VM. The selected VM must match the confirmed folder.")
             return
         }
         runWorkspaceHelper(["--trash-vm", source, identity],
@@ -901,7 +901,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
     private func discardPreviousStorageLocation(_ source: String, identity: String, completion: @escaping (String?) -> Void) {
         guard !session.isRunning, workspaceTransferProcess == nil, storageEnvironmentOverride == nil,
               let selected = startupPreferenceRoot(), selected.path != source else {
-            completion("Shut down Omarchy before deleting the previous copy.")
+            completion("Shut down \(ProductName.guestName) before deleting the previous copy.")
             return
         }
         runWorkspaceHelper(["--trash-vm", source, identity],
@@ -914,7 +914,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
         completion: @escaping (String?) -> Void) {
         guard !session.isRunning, workspaceTransferProcess == nil,
               let executable = Bundle.main.executableURL else {
-            completion("Shut down Omarchy before changing its VM.")
+            completion("Shut down \(ProductName.guestName) before changing its VM.")
             return
         }
         let process = Process()
@@ -983,7 +983,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
             startMenuWindow?.show()
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Omarchy\u{2019}s data folder is unknown"
+            alert.messageText = "\(ProductName.guestName)\u{2019}s data folder is unknown"
             alert.informativeText = "\(problem) Fix or remove that file, then try again. Starting from the default folder could open a different VM."
             alert.addButton(withTitle: "OK")
             alert.runModal()
@@ -1003,7 +1003,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
             startMenuWindow?.show()
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Omarchy\u{2019}s data folder is unavailable"
+            alert.messageText = "\(ProductName.guestName)\u{2019}s data folder is unavailable"
             alert.informativeText = """
                 \(error.localizedDescription)
 
@@ -1029,7 +1029,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "Omarchy is still paused"
+        alert.messageText = "\(ProductName.guestName) is still paused"
         alert.informativeText = "\(ProductName.defaultName) could not reconnect after this Mac woke, so the VM remains paused to protect its state. Try again, or quit the app. (\(error.localizedDescription))"
         alert.addButton(withTitle: "Try Again")
         alert.addButton(withTitle: "Quit \(ProductName.defaultName)")
@@ -1054,8 +1054,8 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "The Omarchy disk was disconnected"
-        alert.informativeText = "The drive holding this VM was removed while it was running, so Omarchy is shutting down. Reconnect the drive before launching again. Removing the drive while the VM is running can damage it."
+        alert.messageText = "The \(ProductName.guestName) disk was disconnected"
+        alert.informativeText = "The drive holding this VM was removed while it was running, so \(ProductName.guestName) is shutting down. Reconnect the drive before launching again. Removing the drive while the VM is running can damage it."
         alert.addButton(withTitle: "OK")
 
         // The child's own completion callback can arrive and call finish()
@@ -1110,7 +1110,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
             // original command-line reset request. Reset still needs a new click.
             prepareStartMenu(startAutomatically: false, honorInitialReset: false)
             if status != 0 {
-                startMenuWindow?.shutdownDidFail("Omarchy stopped unexpectedly while shutting down. Your saved settings are ready for the next launch.")
+                startMenuWindow?.shutdownDidFail("\(ProductName.guestName) stopped unexpectedly while shutting down. Your saved settings are ready for the next launch.")
             } else if settingsAction == .restart {
                 startMenuWindow?.launchOmarchy()
             }

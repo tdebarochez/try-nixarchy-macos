@@ -102,6 +102,7 @@ if [[ ! -e $compressed && ! -L $compressed ]]; then
     fail "OMARCHY_QEMU_GPU_FACTORY_IMAGE must be an absolute path"
 fi
 factory_identity=$disk_sha
+[[ $(factory_field channel) == nixarchy-* ]] && factory_system=Nixarchy || factory_system=Omarchy
 
 if [[ ${OMARCHY_QEMU_GPU_INSPECT_ONLY:-0} == 1 ]]; then
   printf '%s\t%s\n' "$factory_identity" "$disk_bytes"
@@ -135,7 +136,7 @@ require_free_space() { # path bytes
   local available
   available=$(free_bytes "$1") || fail "cannot determine free space on the volume holding $1"
   ((available >= $2)) ||
-    fail "not enough free space for the Omarchy VM: $(($2 / 1048576)) MiB required, $((available / 1048576)) MiB available"
+    fail "not enough free space for the $factory_system VM: $(($2 / 1048576)) MiB required, $((available / 1048576)) MiB available"
 }
 
 # The storage folder's marker: a private regular file holding exactly the
@@ -163,7 +164,7 @@ open_storage() {
   # VM disks are sparse APFS clones; other filesystems would allocate every byte.
   filesystem=$(volume_filesystem "$state_root") || filesystem=''
   [[ -n $filesystem ]] || fail "cannot determine the filesystem holding $state_root"
-  [[ $filesystem == apfs ]] || fail "the Omarchy VM requires an APFS volume; $state_root is on $filesystem"
+  [[ $filesystem == apfs ]] || fail "the $factory_system VM requires an APFS volume; $state_root is on $filesystem"
 
   # The app checks this marker before it stores its per-workspace settings here.
   root_marker="$state_root/.omarchy-qemu-storage"
@@ -480,7 +481,7 @@ case ${OMARCHY_QEMU_GPU_MEDIA_KEYS:-0} in
 esac
 if [[ -n $cocoa_media_keys ]]; then
   LC_ALL=C grep -aFq 'media-keys=on|off' "$qemu_bin" ||
-    fail "the bundled QEMU cannot send the Mac's media keys to Omarchy; run make runtime"
+    fail "the bundled QEMU cannot send the Mac's media keys to $factory_system; run make runtime"
 fi
 
 # The shortcut that gives macOS the keyboard and mouse until Omarchy is
@@ -549,6 +550,17 @@ if [[ $storage_mode == reset ]]; then
   storage_mode=persistent
 fi
 
+# A VM keeps the system it was made from. VMs from before vm.json recorded one,
+# or from before vm.json, are Omarchy.
+if [[ $storage_mode == persistent && -f $disk ]]; then
+  vm_system=Omarchy
+  if [[ -f $metadata && ! -L $metadata ]]; then
+    vm_system=$(/usr/bin/plutil -extract system raw -o - "$metadata" 2>/dev/null) || vm_system=Omarchy
+  fi
+  [[ $vm_system == "$factory_system" ]] ||
+    fail "this VM was made from $vm_system and this app starts $factory_system; reset the VM to start $factory_system"
+fi
+
 # The decompressed factory is kept once per factory identity and cloned (APFS
 # clonefile) for each new VM, so creating or resetting a VM costs no space. A
 # disposable VM first tries to clone the storage folder's copy, and so does a
@@ -569,8 +581,8 @@ prepare_factory_disk() {
     rm -f "$factory_disk.partial"
   fi
   [[ -n $compressed && -f $compressed && ! -L $compressed ]] ||
-    fail "the Omarchy image has not been downloaded; open Try Nixarchy to download it"
-  echo '[qemu-gpu] Preparing the Omarchy factory disk (first launch only)...' >&2
+    fail "the $factory_system image has not been downloaded; open Try Nixarchy to download it"
+  echo "[qemu-gpu] Preparing the $factory_system factory disk (first launch only)..." >&2
   echo '[qemu-gpu] Launch phase: verifying' >&2
   local stale
   for stale in "$factory_cache"/*.img "$factory_cache"/*.partial; do
@@ -580,14 +592,14 @@ prepare_factory_disk() {
   require_free_space "$factory_cache" $((disk_bytes / 2 + 1073741824))
   local actual available
   actual=$(/usr/bin/shasum -a 256 "$compressed" | cut -d' ' -f1)
-  [[ $actual == "$compressed_sha" ]] || fail "the Omarchy factory image is damaged: $compressed"
+  [[ $actual == "$compressed_sha" ]] || fail "the $factory_system factory image is damaged: $compressed"
   echo '[qemu-gpu] Launch phase: preparing' >&2
   # A failed decompression (most often a full disk) must not leave gigabytes
   # of partial disk behind.
   if ! decompress_factory_disk; then
     rm -f "$factory_disk.partial"
     available=$(free_bytes "$factory_cache") || available=0
-    ((available >= 1073741824)) || fail "not enough free space to prepare the Omarchy VM; free up some space and launch again"
+    ((available >= 1073741824)) || fail "not enough free space to prepare the $factory_system VM; free up some space and launch again"
     fail "could not decompress the factory disk"
   fi
   [[ $(stat -f %z "$factory_disk.partial") == "$disk_bytes" ]] || fail "the factory disk has the wrong size"
@@ -734,8 +746,8 @@ else
     new_disk "$disk.partial"
     new_vars "$vars"
     mv -f "$disk.partial" "$disk"
-    printf '{"format":1,"kind":"upstream-shell-vm","factory":"%s","created":"%s"}\n' \
-      "$factory_identity" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$metadata"
+    printf '{"format":1,"kind":"upstream-shell-vm","factory":"%s","system":"%s","created":"%s"}\n' \
+      "$factory_identity" "$factory_system" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$metadata"
   fi
   [[ -f $vars ]] || new_vars "$vars"
   working_disk=$disk
@@ -932,10 +944,10 @@ if ((dry_run)); then
 fi
 
 if [[ $storage_mode == persistent ]]; then
-  echo "[qemu-gpu] Starting the persistent Omarchy VM with $vcpu_count vCPUs and $memory_mib MiB RAM." >&2
+  echo "[qemu-gpu] Starting the persistent $factory_system VM with $vcpu_count vCPUs and $memory_mib MiB RAM." >&2
   echo "[qemu-gpu] User data: $vm_dir" >&2
 else
-  echo "[qemu-gpu] Starting a disposable Omarchy VM with $vcpu_count vCPUs and $memory_mib MiB RAM." >&2
+  echo "[qemu-gpu] Starting a disposable $factory_system VM with $vcpu_count vCPUs and $memory_mib MiB RAM." >&2
 fi
 echo "[qemu-gpu] Port forwarding: $port_forwarding_summary" >&2
 [[ -z $shared_folder ]] || echo "[qemu-gpu] Shared folder: $shared_folder (guest ~/$shared_folder_name)" >&2
@@ -1001,10 +1013,10 @@ while is_running "$qemu_pid"; do
   if [[ $QEMU_NETWORK_MODE == bridged ]]; then
     if [[ -f $QEMU_NETWORK_DIRECTORY/failed ]]; then
       cat "$QEMU_NETWORK_DIRECTORY/log" >&2
-      fail "the network helper stopped while Omarchy was running"
+      fail "the network helper stopped while $factory_system was running"
     fi
     [[ -d $QEMU_NETWORK_DIRECTORY && ! -f $QEMU_NETWORK_DIRECTORY/done ]] ||
-      fail "the networking session ended while Omarchy was running"
+      fail "the networking session ended while $factory_system was running"
   fi
   for index in "${!bridge_names[@]}"; do
     pid=${bridge_pids[$index]}

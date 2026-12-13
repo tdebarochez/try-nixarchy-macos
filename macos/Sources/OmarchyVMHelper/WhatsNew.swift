@@ -27,7 +27,7 @@ enum WhatsNew {
             symbol: "keyboard",
             color: .blue,
             title: "Mac Keys and Shortcuts",
-            detail: "Brightness, Mission Control and Spotlight stay with macOS. Choose which keys and shortcuts go to Omarchy in Startup → Keyboard."
+            detail: "Brightness, Mission Control and Spotlight stay with macOS. Choose which keys and shortcuts go to \(ProductName.guestName) in Startup → Keyboard."
         ),
         Item(
             id: "release-keyboard",
@@ -41,14 +41,14 @@ enum WhatsNew {
             symbol: "cup.and.saucer.fill",
             color: .orange,
             title: "Stay Awake",
-            detail: "Turning on Omarchy’s Stay Awake keeps the Mac’s display awake too."
+            detail: "Turning on \(ProductName.guestName)’s Stay Awake keeps the Mac’s display awake too."
         ),
         Item(
             id: "fixes",
             symbol: "wrench.and.screwdriver.fill",
             color: .gray,
             title: "Fixes",
-            detail: "The desktop keeps drawing after Omarchy updates Mesa, and many other relevant fixes. For more information, check the release notes."
+            detail: "The desktop keeps drawing after \(ProductName.guestName) updates Mesa, and many other relevant fixes. For more information, check the release notes."
         ),
     ]
 

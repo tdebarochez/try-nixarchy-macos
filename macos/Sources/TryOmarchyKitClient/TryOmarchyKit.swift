@@ -38,7 +38,7 @@ public struct TryOmarchyKit: Sendable {
               lstat(helper.path, &information) == 0, information.st_mode & S_IFMT == S_IFREG,
               FileManager.default.isExecutableFile(atPath: helper.path)
         else {
-            throw VMRunError(code: .launchFailed, message: "This app's copy of Omarchy's VM kit is missing or damaged.")
+            throw VMRunError(code: .launchFailed, message: "This app's copy of \(GuestSystem.name)'s VM kit is missing or damaged.")
         }
         return helper
     }

@@ -120,7 +120,7 @@ struct NetworkServiceLayoutTests {
         let ready = controls(started: .available)
         #expect(ready.status() == "Networking helper ready" && ready.isReady())
         let registeredSince = controls(started: .unavailable("Not approved."), current: .available)
-        #expect(registeredSince.status() == "Networking helper ready. Omarchy uses it from the next start.")
+        #expect(registeredSince.status() == "Networking helper ready. Nixarchy uses it from the next start.")
         #expect(registeredSince.isReady())
         let removedSince = controls(started: .available, current: .unavailable("Not registered."))
         #expect(removedSince.status() == "Not registered." && !removedSince.isReady())

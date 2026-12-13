@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: shellcheck -S warning guest/nixarchy/pack.sh
+      - run: shellcheck -S warning guest/nixarchy/pack.sh guest/nixarchy/fetch.sh
       - uses: cachix/install-nix-action@v31
       - name: Evaluate the image without building it
         run: nix eval --raw ./guest/nixarchy#packages.aarch64-linux.image.drvPath

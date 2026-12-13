@@ -91,8 +91,8 @@ done
 shopt -s nullglob
 packages=("$resources"/guest-packages/*)
 shopt -u nullglob
-((${#packages[@]} == 1)) && [[ ${packages[0]##*/} =~ ^try-omarchy-[0-9][A-Za-z0-9._+-]*-(aarch64|any)\.pkg\.tar\.zst$ ]] ||
-  fail "the kit must carry exactly one try-omarchy package"
+((${#packages[@]} == 0)) || { ((${#packages[@]} == 1)) && [[ ${packages[0]##*/} =~ ^try-omarchy-[0-9][A-Za-z0-9._+-]*-(aarch64|any)\.pkg\.tar\.zst$ ]]; } ||
+  fail "the kit may carry one try-omarchy package and nothing else"
 
 # A kit downloads its image: the manifest names the factory's image, and the
 # image itself is not in the kit.

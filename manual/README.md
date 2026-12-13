@@ -2,6 +2,7 @@
 
 These guides cover what's specific to running Omarchy inside Try Nixarchy. For Omarchy itself, see [the Omarchy manual](https://learn.omacom.io/2/the-omarchy-manual).
 
+- [Nixarchy in Try Nixarchy](nixarchy.md): the guest this app runs, signing in, and what it does not do yet
 - [Getting started](getting-started.md): install, first launch, the launcher, permissions
 - [Omarchy on a Mac](omarchy-on-a-mac.md): keyboard, clipboard, audio, camera, display, and what differs from real hardware
 - [Files, network and devices](files-network-devices.md): the shared folder, ports, SSH, bridged networking, USB

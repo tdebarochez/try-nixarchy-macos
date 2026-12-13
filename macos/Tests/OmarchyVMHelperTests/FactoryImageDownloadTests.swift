@@ -456,7 +456,7 @@ struct FactoryDownloadManifestTests {
     func titles() {
         let total: Int64 = 3_036_546_680
         let half = FactoryDownloadProgress(phase: .downloading, completedBytes: total / 2, totalBytes: total)
-        #expect(half.title == "Downloading Omarchy")
+        #expect(half.title == "Downloading Nixarchy")
         #expect(half.caption == "1.5 of 3.0 GB")
         let retrying = FactoryDownloadProgress(phase: .retrying, completedBytes: 0, totalBytes: total)
         #expect(retrying.title == "Reconnecting")

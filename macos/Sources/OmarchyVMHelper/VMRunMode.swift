@@ -251,11 +251,11 @@ final class VMRunModeController: NSObject, NSApplicationDelegate {
             fail(VMRunFailure.error(for: error, productName: configuration.productName))
         case .hostWakeFailed(let error):
             emit(.error(VMRunError(code: .hostWakeFailed,
-                message: "Omarchy could not continue after this Mac woke, so it is stopping. (\(error.localizedDescription))")))
+                message: "\(ProductName.guestName) could not continue after this Mac woke, so it is stopping. (\(error.localizedDescription))")))
             session.quit()
         case .volumeUnmounted:
             emit(.error(VMRunError(code: .storageDisconnected,
-                message: "The drive holding Omarchy was removed while it was running, so Omarchy is stopping.")))
+                message: "The drive holding \(ProductName.guestName) was removed while it was running, so \(ProductName.guestName) is stopping.")))
         case .exited(let exit):
             if let failure = exit.hostSleepControlFailure {
                 emit(.error(VMRunError(code: .hostSleepUnavailable, message: failure)))
@@ -374,7 +374,7 @@ enum VMRunFailure {
         case is FactoryDownloadError:
             return VMRunError(code: .downloadFailed, message: error.localizedDescription)
         default:
-            return VMRunError(code: .launchFailed, message: "\(productName) could not start Omarchy. \(error.localizedDescription)")
+            return VMRunError(code: .launchFailed, message: "\(productName) could not start \(ProductName.guestName).\(error.localizedDescription)")
         }
     }
 

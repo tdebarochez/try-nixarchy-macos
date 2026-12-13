@@ -1,4 +1,5 @@
 import Foundation
+import TryOmarchyKitClient
 
 /// The app a person sees running the VM: Try Omarchy, or the app that embeds
 /// its kit. The run mode passes it to the launcher and the bridges, and the
@@ -9,6 +10,8 @@ enum ProductName {
     /// when it is absent.
     static let iconEnvironmentKey = "OMARCHY_PRODUCT_ICON"
     static let defaultName = "Try Nixarchy"
+    /// The system the VM runs, as the app's text names it.
+    static let guestName = GuestSystem.name
 
     static var current: String {
         ProcessInfo.processInfo.environment[environmentKey].flatMap(validated) ?? defaultName
