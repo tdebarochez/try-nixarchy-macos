@@ -76,12 +76,12 @@ expect 1 "$(changes guest/package/README.md)" "CI runs for the package's README"
 expect 2 "$(changes .github/workflows/ci.yml LICENSE)" "CI runs for its own workflow and the LICENSE"
 
 speed=$(mktemp -d)
-printf '%s\n' '#!/bin/sh' 'case "$*" in *"/jobs"*) cat "$JOBS" ;; *) echo 2026-01-01T00:00:00Z ;; esac' > "$speed/gh"
+printf '%s\n' '#!/bin/sh' 'case "$*" in *"/jobs"*) [ -z "${GH_FAIL:-}" ] && cat "$JOBS" ;; *) echo 2026-01-01T00:00:00Z ;; esac' > "$speed/gh"
 chmod +x "$speed/gh"
 printf '%s\n' 'Fast 10 20' 'Slow job 100 200' 'run 300 400' > "$speed/budgets"
 jobs() {
   printf '%s\n' "$@" | jq -Rn '{jobs: [inputs | split("|") | {name: .[0], conclusion: (.[2] | select(. != "")), started_at: ("2026-01-01T00:00:00Z"), completed_at: (if .[1] == "" then null else (1767225600 + (.[1] | tonumber) | todate) end)}]}' > "$speed/jobs.json"
-  out=$(JOBS="$speed/jobs.json" CI_BUDGETS="$speed/budgets" GITHUB_REPOSITORY=o/r GITHUB_RUN_ID=1 GITHUB_STEP_SUMMARY="$speed/summary" PATH="$speed:$PATH" .github/scripts/ci-speed.sh)
+  out=$(JOBS="$speed/jobs.json" CI_BUDGETS="${CI_BUDGETS:-$speed/budgets}" GITHUB_REPOSITORY=o/r GITHUB_RUN_ID=1 GITHUB_STEP_SUMMARY="$speed/summary" PATH="$speed:$PATH" .github/scripts/ci-speed.sh)
 }
 jobs 'Fast|5|success' 'Slow job|50|failure' 'speed||'; r=$?; [ $r = 0 ] && [ -z "$out" ] && grep -q '| Slow job | 50 | 100 | 200 | ok |' "$speed/summary"; expect 0 $? "jobs under their targets pass silently and fill the summary"
 jobs 'Fast|15|success' 'Slow job|50|success'; r=$?; [ $r = 0 ] && echo "$out" | grep -q '^::warning::Fast took 15 s'; expect 0 $? "a job over its target warns and passes"
@@ -89,6 +89,9 @@ jobs 'Fast|5|success' 'Slow job|250|cancelled'; r=$?; [ $r = 1 ] && echo "$out" 
 jobs 'Fast|5|success' 'Slow job|50|success' 'Docs only|999|skipped'; r=$?; [ $r = 0 ] && ! grep -q 'Docs only' "$speed/summary"; expect 0 $? "a skipped job is left out"
 jobs 'Fast|5|success' 'New job|5|success'; r=$?; [ $r = 0 ] && echo "$out" | grep -q '^::warning::New job has no target or budget'; expect 0 $? "a job with no budget warns"
 jobs 'Fast|5|success' 'Slow job|50|success' 'Late|500|success'; echo "$out" | grep -q '^::error::run took 500 s'; expect 0 $? "a run over its budget fails"
+(GH_FAIL=1 jobs 'Fast|5|success' 2> /dev/null); expect 1 $? "a failed jobs request fails"
+echo 'Fast 10' >> "$speed/budgets"; jobs 'Fast|5|success' 2> /dev/null; expect 5 $? "a malformed budgets line fails"
+(CI_BUDGETS=.github/ci-budgets jobs 'Guest contracts (Linux)|5|success' 2> /dev/null); expect 0 $? "the real budgets file reads"
 rm -rf "$speed"
 
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")

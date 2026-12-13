@@ -6,11 +6,14 @@ summary=${GITHUB_STEP_SUMMARY:-/dev/null}
 run="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
 started=$(gh api "$run" --jq .run_started_at)
-rows=$(gh api "$run/attempts/${GITHUB_RUN_ATTEMPT:-1}/jobs?per_page=100" | jq -r --rawfile budgets "$budgets" --arg started "$started" '
-  ($budgets | split("\n") | map(select(test("\\S")) | capture("^(?<name>.+?)\\s+(?<target>[0-9]+)\\s+(?<budget>[0-9]+)\\s*$")) | INDEX(.name)) as $limits
+jobs=$(gh api "$run/attempts/${GITHUB_RUN_ATTEMPT:-1}/jobs?per_page=100")
+rows=$(printf '%s' "$jobs" | jq -r --rawfile budgets "$budgets" --arg started "$started" '
+  ($budgets | split("\n") | map(select(test("\\S")) | . as $line | capture("^(?<name>.+?)\\s+(?<target>[0-9]+)\\s+(?<budget>[0-9]+)\\s*$") // error("cannot read this line of the budgets file: " + $line)) | INDEX(.name)) as $limits
+  | ($started | fromdateiso8601) as $start
   | [.jobs[] | select(.completed_at != null and .conclusion != "skipped")] as $done
+  | ($done | map(select((.started_at | fromdateiso8601) >= $start) | .completed_at | fromdateiso8601)) as $ends
   | ($done | map({name, seconds: ((.completed_at | fromdateiso8601) - (.started_at | fromdateiso8601))}))
-    + if $done == [] then [] else [{name: "run", seconds: (($done | map(.completed_at | fromdateiso8601) | max) - ($started | fromdateiso8601))}] end
+    + if $ends == [] then [] else [{name: "run", seconds: (($ends | max) - $start)}] end
   | .[] | [.name, .seconds, ($limits[.name].target // ""), ($limits[.name].budget // "")] | @tsv')
 
 tab=$(printf '\t')
