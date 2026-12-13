@@ -75,7 +75,7 @@ jobs:
           skipPush: true
 
       - name: Build the system
-        run: time nix build .#nixosConfigurations.factory.config.system.build.toplevel --out-link system
+        run: time nix build .#nixosConfigurations.nixarchy.config.system.build.toplevel --out-link system
 
       # Only what is not on cache.nixos.org goes up: Nixarchy's packages.
       - name: Push the system to Cachix
