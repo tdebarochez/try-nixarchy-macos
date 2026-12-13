@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,12 +24,13 @@ jobs:
         with:
           fetch-depth: 0
       - id: count
+        shell: bash
         env:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: |
           code=all
           if git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
-            code=$(git diff --name-only "$BASE" HEAD | .github/scripts/ci-changes.sh)
+            code=$(git diff --no-renames --name-only "$BASE" HEAD | .github/scripts/ci-changes.sh) || code=all
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
@@ -267,3 +268,18 @@ jobs:
           name: guest-desktop
           path: ${{ runner.temp }}/desktop
           retention-days: 14
+
+  # A matrix job skipped by its if: never reports its expanded names, which
+  # main's ruleset requires.
+  checks-skipped:
+    name: ${{ matrix.target == 'test' && 'Tests' || 'Build' }} (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.code == '0'
+    strategy:
+      matrix:
+        os: [macos-15, macos-26]
+        target: [test, runtime]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "Skipped, only docs or tooling changed."
