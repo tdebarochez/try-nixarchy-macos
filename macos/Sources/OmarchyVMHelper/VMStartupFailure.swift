@@ -17,13 +17,13 @@ enum VMStartupFailure {
             $0.hasPrefix("run-qemu-gpu: ")
         }
         if explanation == "run-qemu-gpu: this VM is already open" {
-            return "Omarchy is already open in another app, such as \(otherApp). Shut it down there, then start it again here."
+            return "\(ProductName.guestName) is already open in another app, such as \(otherApp). Shut it down there, then start it again here."
         }
         let diagnostic = String((explanation ?? standardError).suffix(1_800))
             .unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) || $0 == "\n" || $0 == "\t" }
         let details = String(String.UnicodeScalarView(diagnostic))
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let summary = "Omarchy couldn’t start (exit status \(status)). Try launching again."
+        let summary = "\(ProductName.guestName) couldn’t start (exit status \(status)). Try launching again."
         return details.isEmpty ? summary : "\(summary)\n\nStartup details:\n\(details)"
     }
 }

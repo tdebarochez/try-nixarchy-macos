@@ -72,7 +72,7 @@ struct VMRunLaunchSettings {
                 if case .unavailable(let reason) = availability {
                     fputs("[network] \(reason) Omarchy starts with shared networking.\n", stderr)
                     notice = VMRunNotice(code: .bridgedNetworkUnavailable,
-                                         message: "\(reason) Omarchy starts with shared networking.")
+                                         message: "\(reason) \(ProductName.guestName) starts with shared networking.")
                     network = VMNetworkPreferences()
                 }
             }
@@ -85,7 +85,7 @@ struct VMRunLaunchSettings {
                 }
                 guard let interface = VMBridgeInterfaces.unchosenDefault(in: interfaces) else {
                     return .failure(VMRunError(code: .bridgedNetworkUnavailable,
-                                               message: "This Mac has no network connection Omarchy can bridge."))
+                                               message: "This Mac has no network connection \(ProductName.guestName) can bridge."))
                 }
                 network.mode = .bridged
                 network.interface = interface.name
@@ -248,8 +248,8 @@ final class VMRunSettingsWindow {
             storageLocation: { StorageLocationPolicy.displayPath(stateRoot.path, homeDirectory: homeDirectory) },
             storageLocationURL: { stateRoot },
             storageLocationStatus: storageStatus,
-            validateStorageLocation: { _ in "Shut down Omarchy before changing its VM." },
-            chooseStorageLocation: { _ in "Shut down Omarchy before changing its VM." },
+            validateStorageLocation: { _ in "Shut down \(ProductName.guestName) before changing its VM." },
+            chooseStorageLocation: { _ in "Shut down \(ProductName.guestName) before changing its VM." },
             useDefaultStorageLocation: {},
             resetSettings: { [settings] in
                 SharedFolderPreferenceStore(storage: settings).save(.disabled)

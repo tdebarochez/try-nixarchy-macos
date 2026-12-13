@@ -32,7 +32,7 @@ final class USBDeviceEditor: NSObject {
 
         alert.messageText = "USB device"
         alert.icon = NativeSheetChrome.iconImage(symbol: "cable.connector", color: .systemGray)
-        alert.informativeText = "Experimental. The chosen device applies the next time you start Omarchy."
+        alert.informativeText = "Experimental. The chosen device applies the next time you start \(ProductName.guestName)."
         alert.addButton(withTitle: "Save")
         alert.addButton(withTitle: "Cancel")
         alert.buttons.first?.isEnabled = !choices.isEmpty
@@ -55,12 +55,12 @@ final class USBDeviceEditor: NSObject {
         detail.stringValue = choices.isEmpty
             ? "No USB devices are connected to this Mac. Plug one in, then open this panel again."
             : """
-                Omarchy can only take a device macOS does not already drive. Drives, keyboards, audio, video and iPhones appear in the VM \
+                \(ProductName.guestName) can only take a device macOS does not already drive. Drives, keyboards, audio, video and iPhones appear in the VM \
                 without their data; macOS keeps them.
 
                 The choice stays with this USB port. After moving the device, choose it again.
 
-                Unplugging or replugging the device while Omarchy runs can freeze the window for up to 30 seconds.
+                Unplugging or replugging the device while \(ProductName.guestName) runs can freeze the window for up to 30 seconds.
                 """
 
         let rows: [NSView] = [devices, detail]

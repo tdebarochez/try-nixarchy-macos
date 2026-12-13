@@ -8,7 +8,7 @@ enum AppReleasePrompt {
         let alert = NSAlert()
         alert.alertStyle = .informational
         alert.messageText = "\(ProductName.defaultName) \(release.version) is available"
-        alert.informativeText = "Download opens the release page on GitHub. Shut down Omarchy before replacing the app; your VM and settings are kept.\n\nSkip hides reminders for this version."
+        alert.informativeText = "Download opens the release page on GitHub. Shut down \(ProductName.guestName) before replacing the app; your VM and settings are kept.\n\nSkip hides reminders for this version."
         alert.addButton(withTitle: "Download")
         alert.addButton(withTitle: "Skip").keyEquivalent = "\u{1b}"
         return alert
@@ -117,7 +117,7 @@ extension AppReleaseCheckState {
         case .current: "No newer stable release was found."
         case .unknownInstalledVersion:
             "This build doesn’t identify its installed release reliably, so versions can’t be compared."
-        case .failed(let message): "\(message) You can still launch Omarchy."
+        case .failed(let message): "\(message) You can still launch \(ProductName.guestName)."
         }
     }
 
@@ -177,7 +177,7 @@ struct AppReleaseView: View {
                         .accessibilityIdentifier("app-release-automatic-toggle")
                     }
                 } footer: {
-                    SectionNote("Updates are never downloaded or installed automatically. To update, shut down Omarchy and replace the Mac app; your VM and settings are kept, and the guest updates separately.")
+                    SectionNote("Updates are never downloaded or installed automatically. To update, shut down \(ProductName.guestName) and replace the Mac app; your VM and settings are kept, and the guest updates separately.")
                 }
             }
             .formStyle(.grouped)

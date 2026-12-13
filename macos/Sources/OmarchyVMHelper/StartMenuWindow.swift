@@ -342,7 +342,7 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
         state.shutdownInProgress = false
         refresh()
         let alert = NSAlert()
-        alert.messageText = "Omarchy couldn’t shut down"
+        alert.messageText = "\(ProductName.guestName) couldn’t shut down"
         alert.informativeText = message
         alert.beginSheetModal(for: window)
     }
@@ -351,9 +351,9 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
         guard state.isRunning, !controlsBusy, !state.permissionRequestInFlight,
               window.attachedSheet == nil, portForwardingEditor == nil else { return }
         let alert = NSAlert()
-        alert.messageText = action == .restart ? "Restart \(state.productName)?" : "Shut down Omarchy to manage this VM?"
+        alert.messageText = action == .restart ? "Restart \(state.productName)?" : "Shut down \(ProductName.guestName) to manage this VM?"
         alert.informativeText = action == .restart
-            ? "Save your work first. Omarchy will shut down and start again with your saved settings."
+            ? "Save your work first. \(ProductName.guestName) will shut down and start again with your saved settings."
             : "Save your work first. The settings window will stay open so you can manage this VM."
         alert.addButton(withTitle: action == .restart ? "Restart" : "Shut Down")
         alert.addButton(withTitle: "Cancel")
@@ -922,9 +922,9 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
             alert.alertStyle = .informational
             alert.messageText = "Skip the launcher"
             alert.informativeText = """
-                If this setting is on, Omarchy will start automatically with your current settings whenever you open \(ProductName.defaultName).
+                If this setting is on, \(ProductName.guestName) will start automatically with your current settings whenever you open \(ProductName.defaultName).
 
-                To see the launcher again, hold Option while opening the app, or inside Omarchy, open the Omarchy menu and choose Setup → Try Omarchy Settings.
+                To see the launcher again, hold Option while opening the app.
                 """
             alert.addButton(withTitle: "OK")
             alert.addButton(withTitle: "Cancel")

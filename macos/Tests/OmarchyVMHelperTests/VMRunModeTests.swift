@@ -182,11 +182,11 @@ struct VMRunFailureTests {
     @Test func launcherFailuresMapToStableCodes() throws {
         let cases: [(String, VMRunErrorCode)] = [
             ("this VM is already open", .vmAlreadyOpen),
-            ("the Omarchy VM requires an APFS volume; /Volumes/USB is on exfat", .volumeNotAPFS),
+            ("the Nixarchy VM requires an APFS volume; /Volumes/USB is on exfat", .volumeNotAPFS),
             ("requires macOS 15 or newer", .macOSTooOld),
             ("requires an Apple Silicon Mac", .hypervisorUnavailable),
-            ("not enough free space for the Omarchy VM: 9000 MiB required, 10 MiB available", .notEnoughSpace),
-            ("the Omarchy factory image is damaged: /x.img.zst", .imageDigestMismatch),
+            ("not enough free space for the Nixarchy VM: 9000 MiB required, 10 MiB available", .notEnoughSpace),
+            ("the Nixarchy factory image is damaged: /x.img.zst", .imageDigestMismatch),
             ("this VM uses a storage layout this version does not know; update the app", .storageLayoutUnknown),
             ("the VM storage folder is not owned by this user: /x", .storageUnavailable),
             ("QEMU exited before it was ready", .qemuExited),
@@ -199,6 +199,7 @@ struct VMRunFailureTests {
             #expect(error.code == code, "\(line)")
             let stable = line.components(separatedBy: [":", ";"]).first!
                 .replacingOccurrences(of: "15 or newer", with: "")
+                .replacingOccurrences(of: "Nixarchy", with: "$factory_system")
             #expect(script.contains(stable), "run-qemu-gpu.sh no longer says: \(stable)")
         }
         #expect(VMRunFailure.error(standardError: "Error: HV_UNSUPPORTED\n", status: 1, reachedStart: false).code
@@ -206,7 +207,7 @@ struct VMRunFailureTests {
         #expect(VMRunFailure.error(standardError: "run-qemu-gpu: this VM is already open\n", status: 1, reachedStart: true).code
             == .qemuExited)
         #expect(VMRunFailure.error(standardError: "run-qemu-gpu: this VM is already open\n", status: 1, reachedStart: false)
-            .message == "Omarchy is already open in another app, such as Try Nixarchy. Shut it down there, then start it again here.")
+            .message == "Nixarchy is already open in another app, such as Try Nixarchy. Shut it down there, then start it again here.")
     }
 
     @Test func downloadFailuresMapToStableCodes() {
@@ -602,7 +603,7 @@ struct VMRunLaunchSettingsTests {
         #expect(fallback.environment[VMNetworkPolicy.modeKey] == VMNetworkMode.nat.rawValue)
         #expect(fallback.bridgedNetwork == unavailable)
         #expect(fallback.notice == VMRunNotice(code: .bridgedNetworkUnavailable,
-            message: "Omarchy Installer has not set up its networking helper. Omarchy starts with shared networking."))
+            message: "Omarchy Installer has not set up its networking helper. Nixarchy starts with shared networking."))
 
         let bridged = try resolve(shared, bridgedNetwork: .available).get()
         #expect(bridged.environment[VMNetworkPolicy.modeKey] == VMNetworkMode.bridged.rawValue)

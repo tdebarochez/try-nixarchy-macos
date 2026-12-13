@@ -198,8 +198,8 @@ final class LauncherState {
                 kind: .usb,
                 title: "USB device",
                 detail: usbDeviceState.hasUnsafeLocation
-                    ? "Cannot safely select this USB port. Omarchy will start without it."
-                    : "Not connected at the selected USB port. Omarchy will start without it."
+                    ? "Cannot safely select this USB port. \(ProductName.guestName) will start without it."
+                    : "Not connected at the selected USB port. \(ProductName.guestName) will start without it."
             ))
         }
         return items
@@ -257,7 +257,7 @@ final class LauncherState {
             return ("Shared (NAT) · Uses your Mac’s connection", nil)
         }
         let warning = !bridgeAvailable
-            ? "Adapter unavailable — Omarchy will start offline"
+            ? "Adapter unavailable — \(ProductName.guestName) will start offline"
             : (serviceEnabled ? nil : "Networking helper setup required")
         return ("Bridged via \(network.interface)", warning)
     }

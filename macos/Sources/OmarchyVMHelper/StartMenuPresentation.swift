@@ -63,7 +63,7 @@ enum StartMenuPresentation {
         switch state {
         case .authorized:
             StartMenuPermissionPresentation(
-                detail: "Apps in Omarchy can record from your Mac microphone.",
+                detail: "Apps in \(ProductName.guestName) can record from your Mac microphone.",
                 isGranted: true,
                 actionTitle: nil,
                 action: nil
@@ -99,21 +99,21 @@ enum StartMenuPresentation {
         switch state {
         case .authorized:
             StartMenuPermissionPresentation(
-                detail: "Apps in Omarchy can use your Mac camera while they are recording.",
+                detail: "Apps in \(ProductName.guestName) can use your Mac camera while they are recording.",
                 isGranted: true,
                 actionTitle: nil,
                 action: nil
             )
         case .notDetermined:
             StartMenuPermissionPresentation(
-                detail: "Optional. The camera turns on only while an Omarchy app uses it.",
+                detail: "Optional. The camera turns on only while an \(ProductName.guestName) app uses it.",
                 isGranted: false,
                 actionTitle: requestInFlight ? "Waiting" : "Allow…",
                 action: .request
             )
         case .denied:
             StartMenuPermissionPresentation(
-                detail: "The Mac camera is off inside Omarchy.",
+                detail: "The Mac camera is off inside \(ProductName.guestName).",
                 isGranted: false,
                 actionTitle: "Open Settings",
                 action: .openSettings
@@ -138,19 +138,19 @@ enum StartMenuPresentation {
             compactDetailLines = nil
         } else if let displayPath = state.displayPath, state.isEnabled {
             let guestPath = "~/\(SharedFolderPolicy.guestLinkName(state.path ?? displayPath))"
-            detail = "Mac folder: \(displayPath). In Omarchy: \(guestPath)."
+            detail = "Mac folder: \(displayPath). In \(ProductName.guestName): \(guestPath)."
             compactDetailLines = [
                 "Mac folder: \(displayPath)",
-                "In Omarchy: \(guestPath)",
+                "In \(ProductName.guestName): \(guestPath)",
             ]
         } else if let displayPath = state.displayPath {
-            detail = "Mac folder: \(displayPath). In Omarchy: Off."
+            detail = "Mac folder: \(displayPath). In \(ProductName.guestName): Off."
             compactDetailLines = [
                 "Mac folder: \(displayPath)",
-                "In Omarchy: Off",
+                "In \(ProductName.guestName): Off",
             ]
         } else {
-            detail = "Optional. Pick a Mac folder to use inside Omarchy under the same name."
+            detail = "Optional. Pick a Mac folder to use inside \(ProductName.guestName) under the same name."
             compactDetailLines = nil
         }
 
@@ -179,7 +179,7 @@ enum StartMenuPresentation {
         }
         guard let device = state.device else {
             return StartMenuUSBDevicePresentation(
-                detail: "Optional. Pass one connected Mac USB device to Omarchy. macOS keeps most devices for itself.",
+                detail: "Optional. Pass one connected Mac USB device to \(ProductName.guestName). macOS keeps most devices for itself.",
                 compactDetailLines: nil,
                 isGranted: false,
                 toggleActionTitle: nil,
@@ -189,28 +189,28 @@ enum StartMenuPresentation {
         let detail: String
         let compactDetailLines: [String]
         if !state.isEnabled {
-            detail = "Mac device: \(device.displayName). In Omarchy: Off."
+            detail = "Mac device: \(device.displayName). In \(ProductName.guestName): Off."
             compactDetailLines = [
                 "Mac device: \(device.displayName)",
-                "In Omarchy: Off",
+                "In \(ProductName.guestName): Off",
             ]
         } else if state.hasUnsafeLocation {
-            detail = "Omarchy cannot safely select the USB port for \(device.displayName). Connect it to another port and choose it again. Omarchy will start without it."
+            detail = "\(ProductName.guestName) cannot safely select the USB port for \(device.displayName). Connect it to another port and choose it again. \(ProductName.guestName) will start without it."
             compactDetailLines = [
                 "Cannot safely select this USB port",
                 "Connect to another port and choose again",
             ]
         } else if state.isConnected {
-            detail = "Mac device: \(device.displayName). It appears in Omarchy, but macOS keeps its data."
+            detail = "Mac device: \(device.displayName). It appears in \(ProductName.guestName), but macOS keeps its data."
             compactDetailLines = [
                 "Mac device: \(device.displayName)",
-                "Appears in Omarchy; macOS keeps its data",
+                "Appears in \(ProductName.guestName); macOS keeps its data",
             ]
         } else {
-            detail = "\(device.displayName) is not plugged in at the selected USB port. Reconnect it there or choose it again. Omarchy will start without it."
+            detail = "\(device.displayName) is not plugged in at the selected USB port. Reconnect it there or choose it again. \(ProductName.guestName) will start without it."
             compactDetailLines = [
                 "Not connected at the selected USB port",
-                "Omarchy will start without it",
+                "\(ProductName.guestName) will start without it",
             ]
         }
         return StartMenuUSBDevicePresentation(
@@ -227,7 +227,7 @@ enum StartMenuPresentation {
     ) -> StartMenuPortForwardingPresentation {
         if mappings.isEmpty {
             return StartMenuPortForwardingPresentation(
-                detail: "Optional. Reach services running in Omarchy at localhost on this Mac.",
+                detail: "Optional. Reach services running in \(ProductName.guestName) at localhost on this Mac.",
                 compactDetailLines: nil,
                 isGranted: false,
                 grantedStatusLabel: "●  0 Ports"
@@ -236,10 +236,10 @@ enum StartMenuPresentation {
         if mappings.count == 1, let mapping = mappings.first {
             return StartMenuPortForwardingPresentation(
                 detail: "localhost:\(mapping.hostPort) → "
-                    + "Omarchy:\(mapping.guestPort) · \(mapping.protocol.displayName)",
+                    + "\(ProductName.guestName):\(mapping.guestPort) · \(mapping.protocol.displayName)",
                 compactDetailLines: [
                     "Mac: localhost:\(mapping.hostPort)",
-                    "Omarchy: port \(mapping.guestPort) · \(mapping.protocol.displayName)",
+                    "\(ProductName.guestName): port \(mapping.guestPort) · \(mapping.protocol.displayName)",
                 ],
                 isGranted: true,
                 grantedStatusLabel: "●  1 Port"
@@ -282,8 +282,8 @@ enum StartMenuPresentation {
 
     static func immersiveDetail(isEnabled: Bool) -> String {
         isEnabled
-            ? "Omarchy opens Full Screen with the Mac menu bar and Dock hidden."
-            : "Omarchy opens in a window with the Mac menu bar and Dock available."
+            ? "\(ProductName.guestName) opens Full Screen with the Mac menu bar and Dock hidden."
+            : "\(ProductName.guestName) opens in a window with the Mac menu bar and Dock available."
     }
 
     static func keyboardRouting(_ preferences: KeyboardRoutingPreferences) -> String {
@@ -300,7 +300,7 @@ enum StartMenuPresentation {
             + (shortcuts == 0 ? [] : ["\(shortcuts) \(shortcuts == 1 ? "shortcut" : "shortcuts")"])
         let omarchy = rows.filter { $0.1 == .omarchy }.map(\.0)
         let staysWithMacOS = "\(macOS.joined(separator: ", ")) \(macOS.count == 1 && shortcuts < 2 ? "stays" : "stay") with macOS"
-        let goesToOmarchy = "\(omarchy.joined(separator: ", ")) \(omarchy.count == 1 ? "goes" : "go") to Omarchy"
+        let goesToOmarchy = "\(omarchy.joined(separator: ", ")) \(omarchy.count == 1 ? "goes" : "go") to \(ProductName.guestName)"
         switch (macOS.isEmpty, omarchy.isEmpty) {
         case (false, true): return staysWithMacOS + "."
         case (true, false): return goesToOmarchy + "."
@@ -310,7 +310,7 @@ enum StartMenuPresentation {
 
     static func notchDetail(isEnabled: Bool) -> String {
         isEnabled
-            ? "Full Screen fills the area beside the notch, with Omarchy’s bar around it."
+            ? "Full Screen fills the area beside the notch, with \(ProductName.guestName)’s bar around it."
             : "Full Screen stays below the notch, like other Mac apps."
     }
 

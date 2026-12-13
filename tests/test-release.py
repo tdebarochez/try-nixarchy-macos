@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import plistlib
@@ -31,16 +32,8 @@ class ReleaseTests(unittest.TestCase):
         makefile = (REPOSITORY / "Makefile").read_text()
         makefile += '\nguest-package guest runtime firmware:\n\t@python3 "$(ROOT)/fake-component.py" "$@" "$(FORCE)"\n'
         (self.root / "Makefile").write_text(makefile)
-        (self.root / "scripts/factory-freshness.py").write_text('''
-import os
-from pathlib import Path
-import sys
-out = Path(__file__).resolve().parents[1] / "dist"
-out.mkdir(exist_ok=True)
-with (out / "events").open("a") as stream:
-    stream.write("check\\n")
-sys.exit(0 if os.environ.get("FACTORY_CURRENT") else 1)
-''')
+        (self.root / "guest/nixarchy").mkdir(parents=True)
+        (self.root / "guest/nixarchy/release.json").write_text(json.dumps({"tag": "image-v9"}))
         (self.root / ".gitignore").write_text("/dist/\n/.build/\n/scripts/__pycache__/\n")
         (self.root / "source.swift").write_text("// initial source\n")
         (self.root / "fake-component.py").write_text('''
@@ -106,12 +99,9 @@ kit_json = json.dumps({"format": 1, "version": os.environ.get("WRONG_KIT_VERSION
                        "runProtocolVersion": 1, "buildDate": "2026-10-23T12:00:00Z"})
 (kit_resources / "kit.json").write_text(kit_json)
 (kit.parent / "TryOmarchyKit.json").write_text(kit_json)
-part = out / "factory/omarchy-aarch64-edge.img.zst.001"
-part.parent.mkdir(exist_ok=True)
-part.write_text("image")
-url = f"https://github.com/tdebarochez/try-nixarchy-macos/releases/download/{tag}/{part.name}"
+url = f"https://github.com/tdebarochez/try-nixarchy-macos/releases/download/image-v9/nixarchy-aarch64.img.zst.001"
 if os.environ.get("WRONG_FACTORY_URL"):
-    url = url.replace(tag, "v0.0.1")
+    url = url.replace("image-v9", tag)
 manifest = app / "Contents/Resources/guest/download.json"
 manifest.parent.mkdir(parents=True, exist_ok=True)
 manifest.write_text(json.dumps({"parts": [{"url": url, "bytes": 5}]}))
@@ -177,10 +167,7 @@ if os.environ.get("FAIL_KIT_CHECK"):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual("tag", self.git("cat-file", "-t", "refs/tags/v1.2.3"))
         self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "v1.2.3^{commit}"))
-        # The cached factory no longer matches upstream, so it is rebuilt; the
-        # runtime is pinned.
-        self.assertEqual("guest-package:\nguest:\ncheck\nguest-package forced:\nguest forced:\nruntime:\nfirmware:\npackage\n",
-                         (self.root / "dist/events").read_text())
+        self.assertEqual("guest:\nruntime:\nfirmware:\npackage\n", (self.root / "dist/events").read_text())
         self.assertTrue((self.root / "dist/TryOmarchy.dmg").exists())
         self.assertIn(f"Release DMG: {self.root.resolve() / 'dist/TryOmarchy.dmg'}", result.stdout)
         app_info = plistlib.loads((self.root / "dist/release.noindex/Try Nixarchy.app/Contents/Info.plist").read_bytes())
@@ -190,21 +177,9 @@ if os.environ.get("FAIL_KIT_CHECK"):
         self.assertNotIn("[y/N]", result.stdout)
         self.assertEqual("", self.git("status", "--porcelain"))
 
-    def test_a_factory_current_with_upstream_is_reused(self) -> None:
-        result = self.run_release(FACTORY_CURRENT="1")
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertEqual("guest-package:\nguest:\ncheck\nruntime:\nfirmware:\npackage\n",
-                         (self.root / "dist/events").read_text())
-
-    def test_force_rebuilds_the_factory_without_checking_or_forcing_the_runtime(self) -> None:
-        result = self.run_release(FACTORY_CURRENT="1", FORCE="1")
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertEqual("guest-package forced:\nguest forced:\nruntime:\nfirmware:\npackage\n",
-                         (self.root / "dist/events").read_text())
-
-    def test_release_factory_download_points_at_its_own_assets(self) -> None:
+    def test_release_factory_download_points_at_the_pinned_image_release(self) -> None:
         result = self.run_release(WRONG_FACTORY_URL="1")
-        self.assert_failed(result, "the factory download does not point at v1.2.3")
+        self.assert_failed(result, "the factory download does not point at image-v9")
 
     def test_release_kit_matches_its_recorded_digest(self) -> None:
         result = self.run_release(WRONG_KIT_DIGEST="0" * 64)

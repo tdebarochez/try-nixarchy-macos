@@ -22,7 +22,7 @@ SHELL_TESTS := network-helper qemu-networking qemu-port-forwarding run-qemu-gpu 
 SHELL_TEST_TARGETS := $(addprefix test-shell-,$(SHELL_TESTS))
 
 .DEFAULT_GOAL := help
-.PHONY: help doctor test guest guest-package refresh runtime firmware app kit build run run-ephemeral reset version-preflight package package-preflight release release-preflight publish clean clean-all clean-guest
+.PHONY: help doctor test guest guest-package runtime firmware app kit build run run-ephemeral reset version-preflight package package-preflight release release-preflight publish clean clean-all clean-guest
 .PHONY: test-all test-contracts test-guest test-swift test-fido-simulated test-shell $(SHELL_TEST_TARGETS)
 .PHONY: test-upstream test-guest-install test-kit e2e
 
@@ -39,8 +39,7 @@ help:
 	  '  make test-kit       Check the kit make kit built (KIT_DIR=DIR checks another)' \
 	  '  make e2e            Boot a disposable VM in the app and check it end to end' \
 	  '  make build          Build only changed guest, runtime, and app inputs' \
-	  '  make build FORCE=1  Rebuild every component (the guest takes the newest Omarchy edge)' \
-	  '  make refresh        Rebuild the factory from the latest Omarchy edge, then build' \
+	  '  make build FORCE=1  Rebuild every component' \
 	  '  make run            Build the app from existing artifacts and open it' \
 	  '                      Automatically select a stable development certificate' \
 	  '  make run DEVELOPMENT_SIGN_IDENTITY="Apple Development: ..."' \
@@ -48,14 +47,13 @@ help:
 	  '  make package        Create a signed and notarized distribution DMG and kit' \
 	  '  make kit            Build the kit other apps embed to run the VM (ad-hoc signed)' \
 	  '  make kit FACTORY_DOWNLOAD_URL=http://127.0.0.1:8000/  Download the factory from a local server' \
-	  '  make release        Choose a version, tag, and build a notarized DMG (latest factory)' \
+	  '  make release        Choose a version, tag, and build a notarized DMG (pinned Nixarchy image)' \
 	  '  make release VERSION=vX.Y.Z  Choose the version without prompting' \
-	  '  make release FORCE=1  Rebuild the factory even if it matches upstream' \
-	  '  make publish        Push the release tag and attach the DMG, its digest and image to its GitHub draft' \
+	  '  make publish        Push the release tag and attach the DMG and its digest to its GitHub draft' \
 	  '  make publish KIT=1  Also attach the kit' \
 	  '' \
 	  'Component builds:' \
-	  '  make guest          Ensure dist/guest (try-omarchy package and factory disk) is current (Docker)' \
+	  '  make guest          Download the pinned Nixarchy image (guest/nixarchy/release.json) to dist/guest' \
 	  '  make guest-package  Rebuild only the try-omarchy package; the next app build bundles it' \
 	  '  make runtime        Ensure macos/.build/qemu-gpu-runtime is current' \
 	  '  make firmware       Stage the UEFI firmware from the pinned QEMU source' \
@@ -71,8 +69,7 @@ doctor:
 	@[[ "$$(uname -s)" == Darwin ]] || { echo 'error: macOS is required' >&2; exit 1; }
 	@[[ "$$(uname -m)" == arm64 ]] || { echo 'error: an Apple Silicon Mac is required' >&2; exit 1; }
 	@major=$$(sw_vers -productVersion | cut -d. -f1); (( major >= 15 )) || { echo 'error: macOS 15 or newer is required' >&2; exit 1; }
-	@for tool in curl docker pkg-config python3 swift xcrun; do command -v "$$tool" >/dev/null || { echo "error: $$tool is required" >&2; exit 1; }; done
-	@docker info >/dev/null 2>&1 || { echo 'error: Docker is installed but not running' >&2; exit 1; }
+	@for tool in curl pkg-config python3 swift xcrun; do command -v "$$tool" >/dev/null || { echo "error: $$tool is required" >&2; exit 1; }; done
 	@printf 'Toolchain ready: %s (%s)\n' "$$(sw_vers -productVersion)" "$$(uname -m)"
 
 test:
@@ -125,6 +122,7 @@ test-contracts:
 	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/tests/test-package-dmg.py"
 	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/tests/test-split-factory-image.py"
 	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/tests/test-pack-app-icon.py"
+	@$(ROOT)/tests/nixarchy-fetch.test.sh
 	@$(ROOT)/macos/Tests/macos-compatibility.test.sh
 	@$(ROOT)/macos/Tests/runtime-relocation.test.sh
 
@@ -152,10 +150,11 @@ KIT_DIR ?= $(DIST)/kit.noindex
 test-kit:
 	@"$(ROOT)/tests/kit/check.sh" "$(KIT_DIR)"
 
-# A disposable VM in the built app, first boot to second boot (tests/e2e/run.sh).
+# A VM of its own in the built app, first boot to second boot (tests/e2e/nixarchy.sh).
+# tests/e2e/run.sh is upstream's Omarchy run.
 E2E_ARGS ?=
 e2e:
-	@"$(ROOT)/tests/e2e/run.sh" --app "$(APP)" $(E2E_ARGS)
+	@"$(ROOT)/tests/e2e/nixarchy.sh" --app "$(APP)" $(E2E_ARGS)
 
 # The package installed, upgraded from BASE (default: the main branch) and
 # removed against Omarchy's live repositories, in the guest builder image.
@@ -172,12 +171,10 @@ test-shell: $(SHELL_TEST_TARGETS)
 $(SHELL_TEST_TARGETS): test-shell-%: test-swift
 	@bash "$(ROOT)/macos/Tests/$*.test.sh"
 
-# The package and the factory disk are cached separately: a package change
-# rebuilds the package in seconds, and the app delivers it to every VM.
-guest: guest-package
-	@OMARCHY_FORCE_BUILD="$(FORCE)" "$(BUILD_CACHE)" \
-	  --root "$(ROOT)" --state-dir "$(BUILD_STATE)" guest -- \
-	  "$(ROOT)/guest/build.sh" --factory-only --output "$(GUEST_DIST)"
+# The Nixarchy image release guest/nixarchy/release.json pins, checked against
+# it. The try-omarchy package is pacman-only, so the app carries none.
+guest:
+	@"$(ROOT)/guest/nixarchy/fetch.sh" "$(GUEST_DIST)"
 
 guest-package:
 	@OMARCHY_FORCE_BUILD="$(FORCE)" "$(BUILD_CACHE)" \
@@ -204,7 +201,7 @@ app: guest runtime firmware
 	  "$(ROOT)/macos/build-app.sh" --guest-dir "$(GUEST_DIST)"
 
 # The kit other apps embed (docs/vm-kit.md): a production build that
-# downloads its factory, from HEAD's release unless FACTORY_DOWNLOAD_URL is set.
+# downloads its factory, from the pinned image release unless FACTORY_DOWNLOAD_URL is set.
 KIT_SIGN_IDENTITY ?= -
 FACTORY_DOWNLOAD_URL ?=
 kit: guest runtime firmware
@@ -215,13 +212,6 @@ kit: guest runtime firmware
 
 build: doctor app
 	@printf 'Build output: %s\n' "$(APP)"
-	@python3 "$(ROOT)/scripts/factory-freshness.py" --root "$(ROOT)"
-
-# The factory is cached by its inputs, not by upstream: rebuild it from what
-# Omarchy's edge repositories serve now.
-refresh:
-	@$(MAKE) --no-print-directory guest FORCE=1
-	@$(MAKE) --no-print-directory build
 
 run: app
 	@$(ROOT)/macos/open-qemu-gpu.sh
@@ -254,7 +244,6 @@ release-preflight:
 	@[[ -n "$(strip $(RELEASE_NOTARY_PROFILE))" ]] || { echo 'error: RELEASE_NOTARY_PROFILE must name a notarytool keychain profile' >&2; exit 1; }
 
 release: export RELEASE_MAKE := $(MAKE)
-release: export RELEASE_FORCE := $(FORCE)
 release: release-preflight
 	@python3 "$(ROOT)/scripts/release.py" --root "$(ROOT)"
 

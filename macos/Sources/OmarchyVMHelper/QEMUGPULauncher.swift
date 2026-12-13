@@ -323,14 +323,14 @@ enum QEMUGPULauncherPath {
         guard standardizedBundle.pathExtension == "app" || standardizedBundle.lastPathComponent == kitName,
               Darwin.lstat(standardizedBundle.path, &bundleInformation) == 0,
               bundleInformation.st_mode & S_IFMT == S_IFDIR else {
-            throw HelperError.io("Omarchy can start only from inside the app")
+            throw HelperError.io("\(ProductName.guestName) can start only from inside the app")
         }
 
         let canonicalBundle = standardizedBundle.resolvingSymlinksInPath()
         let bundledHelper = canonicalBundle.appendingPathComponent(TryOmarchyKit.helperPath, isDirectory: false)
         guard let executableURL,
               executableURL.standardizedFileURL.resolvingSymlinksInPath().path == bundledHelper.path else {
-            throw HelperError.io("Omarchy can start only from the app's own helper")
+            throw HelperError.io("\(ProductName.guestName) can start only from the app's own helper")
         }
         let resources = canonicalBundle
             .appendingPathComponent("Contents", isDirectory: true)
@@ -379,7 +379,7 @@ struct AccessibilityLaunchDecision: Equatable {
         case .unavailable:
             Self(
                 allowsLaunch: true,
-                warning: "Accessibility is not active yet; Omarchy will start without Command-to-Super mapping. The mapping becomes available on a later launch after macOS recognizes the grant."
+                warning: "Accessibility is not active yet; \(ProductName.guestName) will start without Command-to-Super mapping. The mapping becomes available on a later launch after macOS recognizes the grant."
             )
         }
     }
@@ -423,17 +423,17 @@ struct CameraLaunchDecision: Equatable {
         case .denied:
             Self(
                 allowsLaunch: true,
-                warning: "Camera access is denied. Omarchy will continue without the Mac camera. Enable \(ProductName.defaultName) in System Settings > Privacy & Security > Camera, then relaunch."
+                warning: "Camera access is denied. \(ProductName.guestName) will continue without the Mac camera. Enable \(ProductName.defaultName) in System Settings > Privacy & Security > Camera, then relaunch."
             )
         case .restricted:
             Self(
                 allowsLaunch: true,
-                warning: "Camera access is restricted by macOS policy. Omarchy will continue without the Mac camera. Ask the Mac administrator to allow camera access for \(ProductName.defaultName)."
+                warning: "Camera access is restricted by macOS policy. \(ProductName.guestName) will continue without the Mac camera. Ask the Mac administrator to allow camera access for \(ProductName.defaultName)."
             )
         case .notDetermined:
             Self(
                 allowsLaunch: true,
-                warning: "Camera access was not requested. Omarchy will continue without the Mac camera until access is enabled."
+                warning: "Camera access was not requested. \(ProductName.guestName) will continue without the Mac camera until access is enabled."
             )
         }
     }

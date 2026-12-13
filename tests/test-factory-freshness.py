@@ -9,7 +9,6 @@ import importlib.util
 import io
 import json
 from pathlib import Path
-import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -134,15 +133,6 @@ class FactoryFreshnessTests(unittest.TestCase):
         self.assertEqual(freshness.age_text(59 * 60), "59 min")
         self.assertEqual(freshness.age_text(3600), "1 h")
         self.assertEqual(freshness.age_text(26 * 3600), "1 d 2 h")
-
-    def test_make_build_reports_and_make_refresh_forces_the_factory(self) -> None:
-        build = subprocess.run(["make", "-n", "build"], cwd=REPOSITORY, check=True,
-                               capture_output=True, text=True).stdout
-        self.assertIn("scripts/factory-freshness.py", build)
-        refresh = subprocess.run(["make", "-n", "refresh"], cwd=REPOSITORY, check=True,
-                                 capture_output=True, text=True).stdout
-        self.assertIn("guest FORCE=1", refresh)
-        self.assertLess(refresh.index("guest FORCE=1"), refresh.index(" build"))
 
 
 if __name__ == "__main__":

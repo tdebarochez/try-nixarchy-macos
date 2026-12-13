@@ -97,11 +97,11 @@ struct NetworkServiceControls {
             case .available:
                 return started() == .available
                     ? ("Networking helper ready", true)
-                    : ("Networking helper ready. Omarchy uses it from the next start.", true)
+                    : ("Networking helper ready. \(ProductName.guestName) uses it from the next start.", true)
             case .unavailable(let reason):
                 return (reason, false)
             case nil:
-                return ("\(productName) sets up the networking helper. Until macOS approves it, Omarchy starts with shared networking.", false)
+                return ("\(productName) sets up the networking helper. Until macOS approves it, \(ProductName.guestName) starts with shared networking.", false)
             }
         }
         return Self(status: { state().status }, isReady: { state().ready }, repair: nil, remove: nil)

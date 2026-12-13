@@ -106,7 +106,7 @@ struct LauncherView: View {
                         if state.isRunning {
                             Text("Done")
                         } else {
-                            Label("Launch Omarchy", systemImage: "play.fill")
+                            Label("Launch \(ProductName.guestName)", systemImage: "play.fill")
                         }
                     }
                     .disabled(!state.launchEnabled)
@@ -232,7 +232,7 @@ private struct HomePane: View {
                 } header: {
                     Text("Get Started")
                 } footer: {
-                    SectionNote("Omarchy runs without these, but your Mac keyboard, microphone, and camera won’t fully work inside it.")
+                    SectionNote("\(ProductName.guestName) runs without these, but your Mac keyboard, microphone, and camera won’t fully work inside it.")
                 }
             }
 
@@ -295,7 +295,7 @@ private struct HomePane: View {
         Group {
             if state.isRunning {
                 if state.shutdownInProgress {
-                    Text("Waiting for Omarchy to shut down. Finish saving your work inside Omarchy.")
+                    Text("Waiting for \(ProductName.guestName) to shut down. Finish saving your work inside \(ProductName.guestName).")
                 } else {
                     HStack(spacing: 6) {
                         Circle().fill(.green).frame(width: 7, height: 7)
@@ -323,7 +323,7 @@ private struct HomePane: View {
                 .disabled(!state.launchEnabled)
                 .accessibilityIdentifier("launch-button")
             if !state.runsInAnotherApp {
-                Button("Restart Omarchy…", action: actions.restart)
+                Button("Restart \(ProductName.guestName)…", action: actions.restart)
                     .controlSize(.large)
                     .disabled(!state.runningActionsEnabled)
                     .accessibilityIdentifier("restart-vm-button")
@@ -351,7 +351,7 @@ private struct HomePane: View {
 
     private var launchButton: some View {
         Button(action: actions.launchOrDone) {
-            Label("Launch Omarchy", systemImage: "play.fill")
+            Label("Launch \(ProductName.guestName)", systemImage: "play.fill")
                 .padding(.horizontal, 8)
         }
         .buttonStyle(.borderedProminent)
@@ -469,7 +469,7 @@ private struct PermissionRows: View {
                 SettingRow(
                     icon: SettingIcon("keyboard.fill", .blue),
                     title: "Accessibility",
-                    detail: ["Use Super shortcuts and your full Mac keyboard inside Omarchy."]
+                    detail: ["Use Super shortcuts and your full Mac keyboard inside \(ProductName.guestName)."]
                 ) {
                     PermissionControl(presentation: state.accessibility, action: actions.accessibilityAction)
                 }
@@ -477,7 +477,7 @@ private struct PermissionRows: View {
                 SettingRow(
                     icon: SettingIcon("mic.fill", .orange),
                     title: "Microphone",
-                    detail: ["Use your microphones inside Omarchy."]
+                    detail: ["Use your microphones inside \(ProductName.guestName)."]
                 ) {
                     PermissionControl(
                         presentation: state.microphone,
@@ -489,7 +489,7 @@ private struct PermissionRows: View {
                 SettingRow(
                     icon: SettingIcon("camera.fill", .green),
                     title: "Camera",
-                    detail: ["Use your cameras inside Omarchy."]
+                    detail: ["Use your cameras inside \(ProductName.guestName)."]
                 ) {
                     PermissionControl(
                         presentation: state.camera,
@@ -515,7 +515,7 @@ private struct PermissionPromptSheet: View {
                 Text("Get the Full Experience")
                     .font(.title2.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
-                Text("Allow these so your Mac keyboard, microphone, and camera work inside Omarchy. You can change them anytime in Permissions.")
+                Text("Allow these so your Mac keyboard, microphone, and camera work inside \(ProductName.guestName). You can change them anytime in Permissions.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -537,7 +537,7 @@ private struct PermissionPromptSheet: View {
                 Button("Cancel", action: actions.dismissPermissionPrompt)
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(state.pendingPermissions.isEmpty ? "Launch Omarchy" : "Launch Anyway", action: actions.launchAnyway)
+                Button(state.pendingPermissions.isEmpty ? "Launch \(ProductName.guestName)" : "Launch Anyway", action: actions.launchAnyway)
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("permission-prompt-launch")
             }
@@ -676,7 +676,7 @@ private struct SharingSection: View {
                 }
             }
         } footer: {
-            SectionNote("Changes apply the next time Omarchy starts.")
+            SectionNote("Changes apply the next time \(ProductName.guestName) starts.")
         }
         .disabled(!state.settingsEnabled)
     }
@@ -714,7 +714,7 @@ private struct NetworkSection: View {
                     .disabled(state.networkIsBridged)
             }
         } footer: {
-            SectionNote("Changes apply the next time Omarchy starts.")
+            SectionNote("Changes apply the next time \(ProductName.guestName) starts.")
         }
         .disabled(!state.settingsEnabled)
     }
@@ -763,7 +763,7 @@ private struct VirtualMachineSection: View {
 
             // Omarchy updates itself inside the VM (omarchy update); this row
             // only reports what the guest last said about its versions.
-            SettingRow(icon: .omarchy, title: "Omarchy", detail: state.guest.lines) {
+            SettingRow(icon: .omarchy, title: ProductName.guestName, detail: state.guest.lines) {
                 if state.guestReported {
                     if state.guest.isCurrent {
                         StatusLabel(text: "Up to Date", symbol: "checkmark.circle.fill", color: .green)
@@ -773,7 +773,7 @@ private struct VirtualMachineSection: View {
                 }
             }
         } footer: {
-            SectionNote("Resource changes apply the next time Omarchy starts. Omarchy updates itself inside the VM with omarchy update.")
+            SectionNote("Resource changes apply the next time \(ProductName.guestName) starts.")
         }
     }
 }
@@ -830,8 +830,8 @@ private struct StartupSection: View {
                     icon: SettingIcon("forward.fill", .orange),
                     title: "Skip Launcher",
                     detail: [state.isRunning
-                        ? "Launch Omarchy with your saved settings. Open settings anytime from Omarchy’s Setup menu."
-                        : "Launch Omarchy with your saved settings. Hold Option while opening the app to show the launcher."]
+                        ? "Launch \(ProductName.guestName) with your saved settings. Hold Option while opening the app to show the launcher."
+                        : "Launch \(ProductName.guestName) with your saved settings. Hold Option while opening the app to show the launcher."]
                 ) {
                     LauncherSwitch("Skip Launcher", isOn: state.startAutomatically, set: actions.setStartAutomatically)
                 }
@@ -860,7 +860,7 @@ private struct ResetSection: View {
             }
         } footer: {
             if !state.runsInAnotherApp {
-                SectionNote("To start over with a fresh Omarchy, delete the VM in Manage VMs.")
+                SectionNote("To start over with a fresh \(ProductName.guestName), delete the VM in Manage VMs.")
             }
         }
     }

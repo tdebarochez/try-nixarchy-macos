@@ -17,8 +17,8 @@ signing identity. --dmg requires --configuration production.
 
 Development builds carry the compressed factory. Production builds, and any
 build given --factory-download-url, carry a download manifest instead and write
-the image's parts to dist/factory/ for upload beside the DMG. Production builds
-default to the GitHub release of HEAD's vX.Y.Z tag.
+the image's parts to dist/factory/. Production builds default to the Nixarchy
+image release that guest/nixarchy/release.json pins, which serves the same parts.
 
 --kit also derives the kit other apps embed (macos/build-kit.sh) into
 dist/kit.noindex/, signed with the same identity and, with
@@ -95,13 +95,13 @@ case "$configuration" in
       echo 'build-app: production requires --sign-identity (use - for an explicit ad-hoc test build)' >&2
       exit 1
     }
-    # The app downloads its factory from the release it ships in.
+    # The app downloads its factory from the pinned Nixarchy image release.
     if [[ -z $factory_download_url ]]; then
-      release_tag=$(git -C "$repo_dir" describe --tags --exact-match --match 'v[0-9]*.[0-9]*.[0-9]*' HEAD 2>/dev/null) || {
-        echo 'build-app: production downloads the factory from the release of HEAD'"'"'s vX.Y.Z tag; tag HEAD or pass --factory-download-url' >&2
+      image_tag=$(/usr/bin/plutil -extract tag raw -o - "$repo_dir/guest/nixarchy/release.json" 2>/dev/null) || {
+        echo 'build-app: guest/nixarchy/release.json names no image release; pass --factory-download-url' >&2
         exit 1
       }
-      factory_download_url="https://github.com/tdebarochez/try-nixarchy-macos/releases/download/$release_tag/"
+      factory_download_url="https://github.com/tdebarochez/try-nixarchy-macos/releases/download/$image_tag/"
     fi
     ;;
   *) usage ;;
@@ -297,16 +297,17 @@ for guest_resource in "${guest_resources[@]}"; do
   cp -c "$guest_dir/$guest_resource" "$contents/Resources/guest/$guest_resource"
   chmod 0644 "$contents/Resources/guest/$guest_resource"
 done
-# The try-omarchy package the launcher offers the guest on every boot.
+# The try-omarchy package the launcher offers the guest on every boot. A
+# Nixarchy guest has none.
 mkdir -p "$contents/Resources/guest-packages"
 shopt -s nullglob
 packages=("$guest_packages"/try-omarchy-*.pkg.tar.zst)
 shopt -u nullglob
-((${#packages[@]} == 1)) || {
-  echo "build-app: expected exactly one try-omarchy package in $guest_packages" >&2
+((${#packages[@]} <= 1)) || {
+  echo "build-app: expected at most one try-omarchy package in $guest_packages" >&2
   exit 1
 }
-install -m 0644 "${packages[0]}" "$contents/Resources/guest-packages/"
+((${#packages[@]} == 0)) || install -m 0644 "${packages[0]}" "$contents/Resources/guest-packages/"
 mkdir -p "$contents/Resources/firmware"
 install -m 0644 "$firmware_source/edk2-aarch64-code.fd" "$firmware_source/edk2-licenses.txt" \
   "$contents/Resources/firmware/"

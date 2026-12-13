@@ -122,7 +122,7 @@ enum AppReleaseCheckState: Equatable {
         case .current: return "No newer stable release was found."
         case .unknownInstalledVersion(let release):
             return "The latest stable release is \(release.version). This build does not identify its installed release reliably, so versions cannot be compared."
-        case .failed(let message): return "Couldn’t check for updates. \(message) You can still launch Omarchy."
+        case .failed(let message): return "Couldn’t check for updates. \(message) You can still launch \(ProductName.guestName)."
         }
     }
 

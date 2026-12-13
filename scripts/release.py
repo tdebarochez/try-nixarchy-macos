@@ -138,20 +138,18 @@ def verify_release_artifacts(root: Path, tag: str) -> None:
     if published != bundled or published["version"] != tag:
         raise ValueError(f"the kit's manifest does not name {tag}")
 
-    # The app downloads its factory from this release's assets.
+    # The app downloads its factory from the pinned Nixarchy image release.
     try:
         manifest = json.loads((app / "Contents/Resources/guest/download.json").read_text())
         parts = manifest["parts"]
+        image_tag = json.loads((root / "guest/nixarchy/release.json").read_text())["tag"]
     except (OSError, ValueError, KeyError) as error:
         raise ValueError(f"the app has no factory download manifest: {error}") from error
-    prefix = f"https://github.com/tdebarochez/try-nixarchy-macos/releases/download/{tag}/"
+    prefix = f"https://github.com/tdebarochez/try-nixarchy-macos/releases/download/{image_tag}/"
     for part in parts:
         name = part["url"].removeprefix(prefix)
         if name == part["url"] or "/" in name:
-            raise ValueError(f"the factory download does not point at {tag}: {part['url']}")
-        asset = root / "dist/factory" / name
-        if not asset.is_file() or asset.stat().st_size != part["bytes"]:
-            raise ValueError(f"factory release asset is missing: {asset}")
+            raise ValueError(f"the factory download does not point at {image_tag}: {part['url']}")
 
 
 def check_kit(root: Path, identity: str) -> None:
@@ -170,31 +168,18 @@ def write_dmg_digest(root: Path) -> Path:
 
 
 def release_assets(root: Path, kit: bool = False) -> list[Path]:
-    """The DMG, its digest and the factory parts; the kit only when asked,
-    since no installer downloads it from a release yet."""
+    """The DMG and its digest; the kit only when asked, since no installer
+    downloads it from a release yet. The factory parts stay on the image release."""
     assets = [root / "dist/TryOmarchy.dmg", root / "dist/TryOmarchy.dmg.sha256"]
     if kit:
         bundle = root / "dist/kit.noindex"
         assets += [bundle / "TryOmarchyKit.zip", bundle / "TryOmarchyKit.zip.sha256", bundle / "TryOmarchyKit.json"]
-    return [*assets, *sorted((root / "dist/factory").glob("*"))]
+    return assets
 
 
-def prepare_factory(root: Path, make: str, force: bool) -> None:
-    """A release ships a factory built from what upstream serves now. The
-    cached one is reused only when every repository and the Node.js release
-    it was built from still match; otherwise, or with FORCE=1, it is rebuilt."""
-    guest = [make, "--no-print-directory", "-C", str(root), "guest"]
-    if force:
-        print("[factory] FORCE=1: rebuilding the factory from the latest upstream", flush=True)
-        subprocess.run([*guest, "FORCE=1"], check=True)
-        return
-    # Rebuilds only if the factory's own inputs changed.
-    subprocess.run([*guest, "FORCE=0"], check=True)
-    current = subprocess.run(
-        [sys.executable, str(root / "scripts/factory-freshness.py"), "--root", str(root), "--check"])
-    if current.returncode != 0:
-        print("[factory] Rebuilding the factory from the latest upstream", flush=True)
-        subprocess.run([*guest, "FORCE=1"], check=True)
+def prepare_factory(root: Path, make: str) -> None:
+    """A release ships the Nixarchy image guest/nixarchy/release.json pins."""
+    subprocess.run([make, "--no-print-directory", "-C", str(root), "guest"], check=True)
 
 
 def release(root: Path, make: str) -> None:
@@ -215,7 +200,7 @@ def release(root: Path, make: str) -> None:
             raise ValueError("release cancelled; no builds or tag changes were made")
     clean_head(root, head)
     print(f"Preparing {tag} from {head[:12]}", flush=True)
-    prepare_factory(root, make, force=os.environ.get("RELEASE_FORCE") == "1")
+    prepare_factory(root, make)
     # The runtime and the firmware are pinned by checksum: FORCE=1 would rebuild the same files.
     subprocess.run([make, "--no-print-directory", "-C", str(root), "runtime", "firmware", "FORCE=0"], check=True)
     clean_head(root, head)
@@ -240,8 +225,7 @@ def release(root: Path, make: str) -> None:
         print(f"Local tag {tag} remains. Retry with make release VERSION={tag}", file=sys.stderr)
         raise
     print(f"Release DMG: {root / 'dist' / 'TryOmarchy.dmg'}", flush=True)
-    print("After verifying it, run make publish to push the tag and attach the DMG and", flush=True)
-    print(f"factory image parts to the {tag} draft release.", flush=True)
+    print(f"After verifying it, run make publish to push the tag and attach the DMG to the {tag} draft release.", flush=True)
 
 
 def main() -> None:

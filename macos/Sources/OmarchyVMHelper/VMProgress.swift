@@ -28,10 +28,10 @@ enum VMLaunchPhase: String, VMProgressPhase {
     var title: String {
         switch self {
         case .checking: "Checking VM"
-        case .verifying: "Verifying the Omarchy image"
-        case .preparing: "Unpacking Omarchy"
+        case .verifying: "Verifying the \(ProductName.guestName) image"
+        case .preparing: "Unpacking \(ProductName.guestName)"
         case .finishing: "Compacting the disk"
-        case .starting: "Starting Omarchy"
+        case .starting: "Starting \(ProductName.guestName)"
         }
     }
 }
