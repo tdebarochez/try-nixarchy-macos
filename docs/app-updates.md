@@ -24,7 +24,7 @@ quiet. Unknown installed releases and development builds never receive an
 automatic update prompt. Reading an available-update result in the manual
 Updates window also counts as its notification.
 
-The checker uses GitHub's public `/repos/omacom/try-omarchy/releases/latest`
+The checker uses GitHub's public `/repos/tdebarochez/try-nixarchy-macos/releases/latest`
 endpoint without credentials. It accepts published, non-prerelease `vX.Y.Z`
 tags with an uploaded `TryOmarchy.dmg`. It also accepts the previously used
 `TryOmarchy-vX.Y.Z.dmg` when its version matches the tag. Versions compare
