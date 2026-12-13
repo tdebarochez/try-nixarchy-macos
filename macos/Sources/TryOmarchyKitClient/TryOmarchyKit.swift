@@ -56,7 +56,7 @@ public enum TryOmarchyStorage {
 
     public static func defaultRoot(fileManager: FileManager = .default) -> URL? {
         fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("Try Omarchy/VM/v1", isDirectory: true)
+            .appendingPathComponent("Try Nixarchy/VM/v1", isDirectory: true)
     }
 
     public static func hasVM(at root: URL) -> Bool {
@@ -122,8 +122,8 @@ public enum TryOmarchyStorage {
 
 /// The full app, Try Omarchy. Once it is installed, it owns the VM.
 public enum TryOmarchyApp {
-    public static let bundleIdentifier = "dev.tryomarchy.native"
-    public static let downloadURL = URL(string: "https://github.com/omacom/try-omarchy/releases/latest")!
+    public static let bundleIdentifier = "dev.trynixarchy.native"
+    public static let downloadURL = URL(string: "https://github.com/tdebarochez/try-nixarchy-macos/releases/latest")!
 
     @MainActor
     public static func installedURL(workspace: NSWorkspace = .shared) -> URL? {

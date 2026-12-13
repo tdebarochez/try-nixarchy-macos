@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/omacom/omarchy/issues
     about: If it also happens on real hardware, report it to Omarchy.
   - name: Security vulnerability
-    url: https://github.com/omacom/try-omarchy/security/advisories/new
+    url: https://github.com/tdebarochez/try-nixarchy-macos/security/advisories/new
     about: Report it privately, not in a public issue.

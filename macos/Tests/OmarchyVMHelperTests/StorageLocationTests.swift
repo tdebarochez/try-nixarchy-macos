@@ -608,7 +608,7 @@ struct StorageLocationLaunchConfigurationTests {
         let support = try #require(FileManager.default.urls(
             for: .applicationSupportDirectory, in: .userDomainMask
         ).first)
-        #expect(root == support.appendingPathComponent("Try Omarchy/VM/v1", isDirectory: true).standardizedFileURL)
+        #expect(root == support.appendingPathComponent("Try Nixarchy/VM/v1", isDirectory: true).standardizedFileURL)
     }
 
     @Test("a rejected preference does not reach the launcher")

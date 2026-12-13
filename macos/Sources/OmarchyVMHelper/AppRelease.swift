@@ -51,7 +51,7 @@ struct InstalledAppRelease: Equatable {
 }
 
 struct AppRelease: Equatable {
-    static let releasesURL = URL(string: "https://github.com/omacom/try-omarchy/releases")!
+    static let releasesURL = URL(string: "https://github.com/tdebarochez/try-nixarchy-macos/releases")!
     let version: AppReleaseVersion
     let url: URL
 
@@ -118,7 +118,7 @@ enum AppReleaseCheckState: Equatable {
         switch self {
         case .idle: return "Check GitHub for the latest stable Mac app release."
         case .checking: return "Checking for updates"
-        case .available(let release): return "Try Omarchy \(release.version) is available. Review its release notes and macOS requirements before downloading."
+        case .available(let release): return "\(ProductName.defaultName) \(release.version) is available. Review its release notes and macOS requirements before downloading."
         case .current: return "No newer stable release was found."
         case .unknownInstalledVersion(let release):
             return "The latest stable release is \(release.version). This build does not identify its installed release reliably, so versions cannot be compared."

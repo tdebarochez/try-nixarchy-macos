@@ -922,7 +922,7 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
             alert.alertStyle = .informational
             alert.messageText = "Skip the launcher"
             alert.informativeText = """
-                If this setting is on, Omarchy will start automatically with your current settings whenever you open Try Omarchy.
+                If this setting is on, Omarchy will start automatically with your current settings whenever you open \(ProductName.defaultName).
 
                 To see the launcher again, hold Option while opening the app, or inside Omarchy, open the Omarchy menu and choose Setup → Try Omarchy Settings.
                 """

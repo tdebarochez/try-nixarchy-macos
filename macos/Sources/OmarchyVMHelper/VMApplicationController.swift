@@ -1030,9 +1030,9 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
         let alert = NSAlert()
         alert.alertStyle = .critical
         alert.messageText = "Omarchy is still paused"
-        alert.informativeText = "Try Omarchy could not reconnect after this Mac woke, so the VM remains paused to protect its state. Try again, or quit the app. (\(error.localizedDescription))"
+        alert.informativeText = "\(ProductName.defaultName) could not reconnect after this Mac woke, so the VM remains paused to protect its state. Try again, or quit the app. (\(error.localizedDescription))"
         alert.addButton(withTitle: "Try Again")
-        alert.addButton(withTitle: "Quit Try Omarchy")
+        alert.addButton(withTitle: "Quit \(ProductName.defaultName)")
 
         isPresentingBlockingAlert = true
         let response = alert.runModal()
@@ -1141,7 +1141,7 @@ final class VMApplicationController: NSObject, NSApplicationDelegate {
                 }
                 let alert = NSAlert()
                 alert.alertStyle = .critical
-                alert.messageText = "Try Omarchy couldn’t start"
+                alert.messageText = "\(ProductName.defaultName) couldn’t start"
                 alert.informativeText = message
                 alert.addButton(withTitle: "Close")
                 alert.runModal()

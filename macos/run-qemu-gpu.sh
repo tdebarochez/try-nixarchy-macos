@@ -148,7 +148,7 @@ valid_root_marker() { # path
 
 # Resolves and checks the storage folder and takes the persistent VM's lock.
 open_storage() {
-  state_root=${OMARCHY_QEMU_GPU_STATE_ROOT:-"$HOME/Library/Application Support/Try Omarchy/VM/v1"}
+  state_root=${OMARCHY_QEMU_GPU_STATE_ROOT:-"$HOME/Library/Application Support/Try Nixarchy/VM/v1"}
   [[ $state_root == /* && $state_root != *$'\n'* && $state_root != *$'\r'* ]] ||
     fail "the VM storage location must be an absolute single-line path"
   case ${state_root%/} in
@@ -240,7 +240,7 @@ bridge_enabled() { [[ " $enabled_bridges " == *" $1 "* ]]; }
 # --- product -----------------------------------------------------------------
 # QEMU owns the Omarchy window, so its Dock entry, icon and menus name the app
 # that runs the VM: Try Omarchy, or the app that embeds the kit.
-product_name=${OMARCHY_PRODUCT_NAME:-Try Omarchy}
+product_name=${OMARCHY_PRODUCT_NAME:-Try Nixarchy}
 [[ ${#product_name} -le 1024 && $product_name != *[[:cntrl:]]* && $product_name =~ ^[^[:space:]](.*[^[:space:]])?$ ]] ||
   fail "OMARCHY_PRODUCT_NAME must be a single-line name without surrounding spaces"
 unset TRYOMARCHY_PRODUCT_ICON
@@ -569,7 +569,7 @@ prepare_factory_disk() {
     rm -f "$factory_disk.partial"
   fi
   [[ -n $compressed && -f $compressed && ! -L $compressed ]] ||
-    fail "the Omarchy image has not been downloaded; open Try Omarchy to download it"
+    fail "the Omarchy image has not been downloaded; open Try Nixarchy to download it"
   echo '[qemu-gpu] Preparing the Omarchy factory disk (first launch only)...' >&2
   echo '[qemu-gpu] Launch phase: verifying' >&2
   local stale

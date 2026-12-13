@@ -7,7 +7,7 @@ enum AppReleasePrompt {
     static func alert(for release: AppRelease) -> NSAlert {
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "Try Omarchy \(release.version) is available"
+        alert.messageText = "\(ProductName.defaultName) \(release.version) is available"
         alert.informativeText = "Download opens the release page on GitHub. Shut down Omarchy before replacing the app; your VM and settings are kept.\n\nSkip hides reminders for this version."
         alert.addButton(withTitle: "Download")
         alert.addButton(withTitle: "Skip").keyEquivalent = "\u{1b}"
@@ -48,7 +48,7 @@ final class AppReleaseWindow: NSObject {
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false
         )
         super.init()
-        window.title = "Try Omarchy Updates"
+        window.title = "\(ProductName.defaultName) Updates"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
@@ -103,7 +103,7 @@ extension AppReleaseCheckState {
         case .idle: "Check for Updates"
         case .checking: "Checking for Updates"
         case .available(let release): "Version \(release.version) Available"
-        case .current: "Try Omarchy Is Up to Date"
+        case .current: "\(ProductName.defaultName) Is Up to Date"
         case .unknownInstalledVersion(let release): "Latest Release Is \(release.version)"
         case .failed: "Couldn’t Check for Updates"
         }
@@ -141,7 +141,7 @@ struct AppReleaseView: View {
             VStack(spacing: 6) {
                 OmarchyAppTile(size: 72)
                     .padding(.bottom, 6)
-                Text("Try Omarchy")
+                Text(ProductName.defaultName)
                     .font(.title2.weight(.semibold))
                 Text(state.installedLabel)
                     .foregroundStyle(.secondary)

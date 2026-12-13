@@ -143,7 +143,7 @@ enum StorageLocationPolicyError: LocalizedError, Equatable {
         case .invalidWorkspaceMarker(let path):
             "This folder looks like an Omarchy workspace, but its \"\(StorageLocationPolicy.rootMarkerName)\" file is damaged, so the VM here cannot be opened safely: \(path). Delete that file to reuse the folder as an empty one, or choose a different folder."
         case .volumeUnreadable(let path):
-            "Try Omarchy could not read the disk that holds \(path)."
+            "\(ProductName.defaultName) could not read the disk that holds \(path)."
         case .notLocalVolume(let volume):
             "\(volume) is a network volume. Omarchy needs a local APFS disk so it can lock the VM safely."
         case .unsupportedFilesystem(let filesystem, let volume):
@@ -171,7 +171,7 @@ struct StorageLocationResolution: Equatable {
 /// recorded disk without materializing the current app's factory image.
 enum StorageLocationPolicy {
     static let environmentKey = "OMARCHY_QEMU_GPU_STATE_ROOT"
-    static let workspaceDirectoryName = "Try Omarchy"
+    static let workspaceDirectoryName = "Try Nixarchy"
     static let rootMarkerName = ".omarchy-qemu-storage"
 
     /// The marker's only valid contents. Kept byte-identical to the marker

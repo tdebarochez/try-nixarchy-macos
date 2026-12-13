@@ -35,7 +35,7 @@ final class LauncherSettingsFile: LauncherSettingsStorage {
     static let maximumBytes = 65_536
     static let vmSettingsFileName = "settings.json"
     static let storageLocationFileName = "storage-location.json"
-    static let fullAppPreferencesDomain = "dev.tryomarchy.native"
+    static let fullAppPreferencesDomain = "dev.trynixarchy.native"
 
     static let vmSettingKeys = [
         VMResourcePreferenceStore.key,

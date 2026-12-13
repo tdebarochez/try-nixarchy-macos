@@ -65,7 +65,7 @@ enum ApplicationHelpLink: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .usage: "Try Omarchy Help"
+        case .usage: "\(ProductName.defaultName) Help"
         case .troubleshooting: "Troubleshooting"
         case .reportIssue: "Report an Issue…"
         }
@@ -73,9 +73,9 @@ enum ApplicationHelpLink: Int, CaseIterable {
 
     var url: URL {
         switch self {
-        case .usage: URL(string: "https://github.com/omacom/try-omarchy/blob/main/manual/README.md")!
-        case .troubleshooting: URL(string: "https://github.com/omacom/try-omarchy/blob/main/manual/troubleshooting.md")!
-        case .reportIssue: URL(string: "https://github.com/omacom/try-omarchy/issues")!
+        case .usage: URL(string: "https://github.com/tdebarochez/try-nixarchy-macos/blob/main/manual/README.md")!
+        case .troubleshooting: URL(string: "https://github.com/tdebarochez/try-nixarchy-macos/blob/main/manual/troubleshooting.md")!
+        case .reportIssue: URL(string: "https://github.com/tdebarochez/try-nixarchy-macos/issues")!
         }
     }
 }
@@ -204,12 +204,12 @@ enum ApplicationPresentation {
 /// it starts, so without this alert a failure is silent.
 @MainActor
 enum LaunchFailureAlert {
-    nonisolated static let damagedAppAdvice = "Download Try Omarchy again and replace this copy. Your VM and settings are kept."
+    nonisolated static let damagedAppAdvice = "Download \(ProductName.defaultName) again and replace this copy. Your VM and settings are kept."
 
     static func alert(for error: Error, advice: String? = nil) -> NSAlert {
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "Try Omarchy can\u{2019}t start"
+        alert.messageText = "\(ProductName.defaultName) can\u{2019}t start"
         alert.informativeText = [error.localizedDescription, advice].compactMap { $0 }.joined(separator: "\n\n")
         alert.addButton(withTitle: "Quit")
         return alert

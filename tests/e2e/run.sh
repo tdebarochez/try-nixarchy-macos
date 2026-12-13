@@ -6,7 +6,7 @@
 #
 #   tests/e2e/run.sh [--app APP] [--launcher] [--factory DIR] [--package FILE] [--out DIR] [--keep] [--no-installs] [--prepare-only] [APP_COMMAND...]
 #
-# --app APP     the built app (default dist/app.noindex/Try Omarchy.app)
+# --app APP     the built app (default dist/app.noindex/Try Nixarchy.app)
 # --launcher    boot through the app's launch script instead of the helper's
 #               run mode (the VM session the app and the installer trial use)
 # --factory DIR boot this factory (guest/build.sh's output) instead of the app's;
@@ -41,7 +41,7 @@ fail() {
 }
 
 repo=$(cd "$(dirname "$0")/../.." && pwd -P)
-app="$repo/dist/app.noindex/Try Omarchy.app"
+app="$repo/dist/app.noindex/Try Nixarchy.app"
 out=""
 keep=0
 installs=1
@@ -131,7 +131,7 @@ guest() { ssh "${ssh_options[@]}" root@127.0.0.1 "$@"; }
 
 launch_env=(
   OMARCHY_QEMU_GPU_STATE_ROOT="$state"
-  OMARCHY_QEMU_GPU_FACTORY_CACHE="$HOME/Library/Application Support/Try Omarchy/VM/v1/shell-factory"
+  OMARCHY_QEMU_GPU_FACTORY_CACHE="$HOME/Library/Application Support/Try Nixarchy/VM/v1/shell-factory"
   OMARCHY_QEMU_GPU_PORT_FORWARDS="tcp:$port:22"
   OMARCHY_QEMU_GPU_SHARED_FOLDER="$share"
   OMARCHY_QEMU_GPU_IMMERSIVE=0

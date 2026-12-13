@@ -252,7 +252,7 @@ enum FactoryDownloadError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .unavailable(let statusCode):
-            "The Omarchy image is not available for download (the server answered HTTP \(statusCode)). Check for a newer version of Try Omarchy."
+            "The Omarchy image is not available for download (the server answered HTTP \(statusCode)). Check for a newer version of \(ProductName.defaultName)."
         case .connection(let detail):
             "Omarchy could not be downloaded: \(detail) Check your internet connection, then choose Launch Omarchy to continue the download where it stopped."
         case .damaged:

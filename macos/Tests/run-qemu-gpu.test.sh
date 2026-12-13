@@ -250,7 +250,7 @@ assert_not_contains "$(grep "host settings:" <<<"$output")" "tryomarchy.display_
 assert_not_contains "$(grep "host settings:" <<<"$output")" "ssh_from"
 
 # --- the window, the Dock and the menus follow the product -----------------------------
-assert_contains "$output" " -name guest=Try Omarchy "
+assert_contains "$output" " -name guest=Try Nixarchy "
 assert_contains "$output" "Product icon: none"
 printf 'icon' >"$resources/TryOmarchy.icns"
 printf 'icon' >"$test_root/Installer.icns"
@@ -380,7 +380,7 @@ alive=$(mktemp -d '/private/tmp/omarchy-qemu-gpu.XXXXXX')
 stale_runs=("$dead" "$alive")
 printf 'run-qemu-gpu:v2:999999\n' >"$dead/.run-qemu-gpu.owner"
 printf 'run-qemu-gpu:v2:%s\n' "$$" >"$alive/.run-qemu-gpu.owner"
-launch_env=(OMARCHY_QEMU_GPU_DRY_RUN=0 OMARCHY_QEMU_GPU_DISK_GIB=1)
+launch_env=(OMARCHY_QEMU_GPU_DRY_RUN=0 OMARCHY_QEMU_GPU_DISK_GIB=1 OMARCHY_PRODUCT_NAME='Try Omarchy')
 output=$(launch) && fail "the fake QEMU launch succeeded"
 assert_contains "$output" "run-qemu-gpu: QEMU exited before it was ready"
 [[ $(stat -f %z "$state/shell/disk.img") == 1073741824 ]] || fail "the disk was not grown to 1 GiB"
@@ -389,7 +389,7 @@ assert_contains "$output" "run-qemu-gpu: QEMU exited before it was ready"
 work=$(sed -n 's/.*unix:\/tmp\/\(omarchy-qemu-gpu\.[A-Za-z0-9]*\)\/qmp.sock.*/\1/p' "$test_root/qemu-invocations" | head -1)
 [[ -n $work && ! -e /private/tmp/$work ]] || fail "the run directory was not removed"
 [[ $(<"$test_root/qemu-executables") == "$resources/runtime/bin/Try Omarchy -> " ]] ||
-  fail "Try Omarchy did not start its QEMU directly"
+  fail "a product named like the QEMU binary did not start it directly"
 # A smaller size never shrinks the disk. Another product starts QEMU from an
 # app bundle with its name, which the Dock shows.
 : >"$test_root/qemu-executables"
