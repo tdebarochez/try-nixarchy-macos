@@ -2,7 +2,7 @@
 name: ship
 description: Commit the worktree, review the branch, push it to origin and open its pull request on the fork. Only when the user runs it.
 disable-model-invocation: true
-allowed-tools: Skill Edit Bash(git status *) Bash(git add *) Bash(git commit *) Bash(git push -u origin *) Bash(gh pr view --repo tdebarochez/try-nixarchy-macos *) Bash(gh pr create --repo tdebarochez/try-nixarchy-macos *)
+allowed-tools: Skill(code-review) Edit Bash(git status *) Bash(git add *) Bash(git commit *) Bash(git push -u origin *) Bash(gh pr view --repo tdebarochez/try-nixarchy-macos *) Bash(gh pr create --repo tdebarochez/try-nixarchy-macos *)
 ---
 
 # Ship to the fork
