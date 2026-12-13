@@ -24,9 +24,9 @@
 # credential carries only a Mac time zone; the display manager (greetd, SDDM
 # before Omarchy r9016) needs a virtual terminal, and greetd also locks its
 # memory (mlockall), which the container refuses: it is masked and the session
-# is started the way its autologin starts it (a PAM login running the session
-# entry, with the seat
-# named since the session has no VT); pacman's download sandbox is off when the
+# is started from Omarchy's session entry under the login PAM service, with the
+# seat named since the session has no VT (greetd's autologin runs
+# splash/login-session under omarchy-login instead); pacman's download sandbox is off when the
 # host kernel lacks Landlock, and the host allows the unprivileged user
 # namespaces apps' sandboxes need; the test user may sudo without a password.
 
@@ -296,7 +296,7 @@ log "System checks"
 in_guest /ci/system-checks.sh 2>&1 | record
 
 # --- the desktop session ----------------------------------------------------------------
-log "Desktop session (uwsm, as the display manager's autologin starts it)"
+log "Desktop session (uwsm, from Omarchy's session entry)"
 uid=$(in_guest /usr/bin/id -u "$user")
 in_guest /usr/bin/bash -c "printf '%s ALL=(ALL) NOPASSWD: ALL\n' $user >/etc/sudoers.d/zz-ci && chmod 440 /etc/sudoers.d/zz-ci"
 entry=""
