@@ -1,0 +1,28 @@
+name: nixarchy
+
+on:
+  pull_request:
+    paths:
+      - guest/nixarchy/**
+      - .github/workflows/nixarchy.yml
+      - .github/workflows/nixarchy-image.yml
+  push:
+    branches: [main]
+    paths:
+      - guest/nixarchy/**
+      - .github/workflows/nixarchy.yml
+      - .github/workflows/nixarchy-image.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -S warning guest/nixarchy/pack.sh
+      - uses: cachix/install-nix-action@v31
+      - name: Evaluate the image without building it
+        run: nix eval --raw ./guest/nixarchy#packages.aarch64-linux.image.drvPath

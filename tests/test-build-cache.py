@@ -218,6 +218,9 @@ class BuildCacheTests(unittest.TestCase):
             (root / "guest/package/tests/example.py").write_text("first test\n")
             bytecode = root / "guest/package/__pycache__/helper.pyc"
             bytecode.write_bytes(b"first transient bytecode\n")
+            nixarchy = root / "guest/nixarchy/flake.nix"
+            nixarchy.parent.mkdir()
+            nixarchy.write_text("first nixarchy\n")
             command = [
                 str(root / "guest/build.sh"),
                 "--output",
@@ -228,6 +231,7 @@ class BuildCacheTests(unittest.TestCase):
             (root / "guest/package/README.md").write_text("second docs\n")
             (root / "guest/package/tests/example.py").write_text("second test\n")
             bytecode.write_bytes(b"second transient bytecode\n")
+            nixarchy.write_text("second nixarchy\n")
             self.assertEqual(original, build_cache.fingerprint(root, "guest", command))
 
             (root / "guest/build.sh").write_text("two\n")

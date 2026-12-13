@@ -1,0 +1,142 @@
+# Builds the Nixarchy image (guest/nixarchy) on a GitHub arm64 runner: 2 cores,
+# 7 GB RAM, 72 GB disk, no /dev/kvm. An image-v* tag publishes it as a release;
+# a manual run uploads it as workflow artifacts. App release tags (v*) stay apart.
+#
+# Disk is the constraint. The system closure is 16 GB, the raw image 18 GB of
+# real data, the zst and its parts 9 GB, on about 53 GB free. So /nix is
+# compressed and each stage drops what the next one does not need.
+name: nixarchy-image
+
+on:
+  push:
+    tags: ['image-v*']
+  workflow_dispatch:
+
+concurrency:
+  group: nixarchy-image-${{ github.ref }}
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    # The longest a hosted runner allows. A cold build without Cachix compiles
+    # Hyprland and needs most of it; a warm one takes about 70 minutes.
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: guest/nixarchy
+    env:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # make-disk-image's nixos-install copies the closure into a staging root
+      # before writing the image: store 16 GB + copy 16 GB + image 18 GB at
+      # the peak, so this frees all it can.
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          large-packages: true
+          swap-storage: true
+
+      - name: Free disk space
+        timeout-minutes: 20
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache \
+            /usr/lib/jvm /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules
+          sudo docker image prune -af > /dev/null
+          df -h /
+
+      # Store paths and the image compress about 2x, so /nix lives on a zstd
+      # btrfs in a sparse file on /. discard returns what garbage collection
+      # frees to the host.
+      - name: Put /nix on a compressed btrfs
+        timeout-minutes: 10
+        run: |
+          sudo apt-get install -y -qq btrfs-progs > /dev/null
+          sudo truncate -s 120G /nix.btrfs
+          sudo mkfs.btrfs -q /nix.btrfs
+          sudo mkdir /nix
+          sudo mount -o loop,compress-force=zstd:1,discard=async,noatime /nix.btrfs /nix
+
+      # make-disk-image requires the kvm feature. Without /dev/kvm its QEMU
+      # falls back to emulation (accel=kvm:tcg), so claiming it is safe.
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: system-features = nixos-test benchmark big-parallel kvm
+
+      # Pulls what earlier runs built. Pushes explicitly below, so garbage
+      # collection never races a background push.
+      - uses: cachix/cachix-action@v18
+        with:
+          name: try-nixarchy
+          authToken: ${{ env.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+
+      - name: Build the system
+        run: time nix build .#nixosConfigurations.factory.config.system.build.toplevel --out-link system
+
+      # Only what is not on cache.nixos.org goes up: Nixarchy's packages.
+      - name: Push the system to Cachix
+        if: env.CACHIX_AUTH_TOKEN != ''
+        timeout-minutes: 60
+        run: cachix push try-nixarchy ./system
+
+      # The compilers and sources behind 400 local builds: about 10-20 GB.
+      - name: Drop build-time dependencies
+        timeout-minutes: 20
+        run: |
+          nix-collect-garbage > /dev/null
+          df -h / /nix
+
+      # In the sandbox the builder's final mv crosses two mounts and copies
+      # the raw image (2 x 18 GB). Outside it, the mv is a rename.
+      # No KVM here: limine is installed from an emulated VM.
+      - name: Build the image
+        timeout-minutes: 120
+        run: |
+          time nix build .#image --out-link image --option sandbox false
+          rm system
+          nix-collect-garbage > /dev/null
+          df -h / /nix
+
+      - name: Pack
+        timeout-minutes: 90
+        run: time ./pack.sh "$RUNNER_TEMP/dist"
+
+      - name: Upload the artifacts
+        if: github.event_name == 'workflow_dispatch'
+        timeout-minutes: 60
+        uses: actions/upload-artifact@v4
+        with:
+          name: nixarchy-image
+          compression-level: 0
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/dist/factory.json
+            ${{ runner.temp }}/dist/parts.sha256
+            ${{ runner.temp }}/dist/nixarchy-aarch64.img.zst.[0-9][0-9][0-9]
+
+      # The release stays a draft until every part is up, so a half-uploaded
+      # one is never served. It is never the latest release: the app's update
+      # check (AppReleaseChecker.swift) reads that one.
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/image-v')
+        timeout-minutes: 60
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIST: ${{ runner.temp }}/dist
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --latest=false \
+            --notes "Nixarchy disk image built from $GITHUB_SHA." \
+            --title "$GITHUB_REF_NAME: Nixarchy $(jq -r .omarchy "$DIST/factory.json") on aarch64" \
+            "$DIST/factory.json" "$DIST/parts.sha256" "$DIST"/nixarchy-aarch64.img.zst.[0-9][0-9][0-9]
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest=false
+
+      - name: Result
+        if: always()
+        run: |
+          df -h / /nix || true
+          ls -la "$RUNNER_TEMP/dist" || true
+          cat "$RUNNER_TEMP/dist/factory.json" || true

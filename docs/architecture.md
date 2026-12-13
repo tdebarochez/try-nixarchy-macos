@@ -269,6 +269,8 @@ installs `omarchy-dev` from the `quattro` branch, where the aarch64 platform
 support lives. `factory.json` records the `[omarchy]` database digest the
 build resolved against, and `packages.txt` records every installed version.
 
+This fork also builds a Nixarchy disk from a Nix flake, in CI on a GitHub arm64 runner. Its `factory.json` has the same format and boot, so the launcher accepts it as it accepts the Omarchy factory. `image-v*` tags publish it as release parts, apart from the app's `v*` releases. See [guest/nixarchy](../guest/nixarchy/README.md).
+
 ## What this project changes
 
 - The Swift code is a separate macOS launcher and helper.
@@ -377,7 +379,8 @@ Back can restore it. Failures never fall back to permanent removal.
 ## Build layout
 
 - `guest/` builds the `try-omarchy` package and the unprovisioned factory disk
-  in a privileged ARM64 Docker container.
+  in a privileged ARM64 Docker container. `guest/nixarchy/` builds the
+  Nixarchy disk with Nix, in CI.
 - `macos/` builds the Swift launcher, a patched QEMU runtime, and stages the
   edk2 firmware. The runtime is isolated, relocated, and signed before it
   enters the app bundle.
