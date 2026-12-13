@@ -14,7 +14,7 @@ Never switch branches, pull, stash, reset or clean up in the main checkout, and 
 
 Every new task runs in its own worktree: call EnterWorktree with a short task name before the first edit. A hook refuses edits, and git commands that change the checkout, in the main checkout.
 
-When the task is done, stop and ask the user to type `/try-nixarchy-macos:ship`: it commits, pushes to `origin` and opens the PR against `main` of this fork. `/ship` alone refuses to open a PR on a fork, and only reviews here: it does not watch a PR while this repository's hooks check Bash commands. The user follows CI and merges. Claude cannot start either command itself. Once the PR is merged, ExitWorktree with `remove`.
+When the task is done, stop and ask the user to type `/try-nixarchy-macos:ship`: it commits, reviews the branch with `/code-review` and fixes what it confirms, pushes to `origin` and opens the PR against `main` of this fork. `/ship` alone refuses to open a PR on a fork, and only reviews here: it does not watch a PR while this repository's hooks check Bash commands. The user follows CI and merges. Claude cannot start either command itself. Once the PR is merged, ExitWorktree with `remove`.
 
 Commit subjects and PR titles follow upstream: they say what changes for the user, for example `Keep audio playing after the Mac sleeps`.
 
