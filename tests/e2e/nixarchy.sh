@@ -63,7 +63,7 @@ miss() { echo "FAIL $*" | tee -a "$results"; }
 
 launcher_pid=""
 stop() {
-  exec 7>&- 2>/dev/null
+  exec 7>&-
   for _ in $(seq 1 90); do kill -0 "$launcher_pid" 2>/dev/null || break; sleep 1; done
   if kill -0 "$launcher_pid" 2>/dev/null; then
     kill "$launcher_pid"

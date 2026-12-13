@@ -550,10 +550,13 @@ if [[ $storage_mode == reset ]]; then
   storage_mode=persistent
 fi
 
-# A VM keeps the system it was made from. VMs from before vm.json recorded one
-# are Omarchy.
-if [[ $storage_mode == persistent && -f $disk && -f $metadata && ! -L $metadata ]]; then
-  vm_system=$(/usr/bin/plutil -extract system raw -o - "$metadata" 2>/dev/null) || vm_system=Omarchy
+# A VM keeps the system it was made from. VMs from before vm.json recorded one,
+# or from before vm.json, are Omarchy.
+if [[ $storage_mode == persistent && -f $disk ]]; then
+  vm_system=Omarchy
+  if [[ -f $metadata && ! -L $metadata ]]; then
+    vm_system=$(/usr/bin/plutil -extract system raw -o - "$metadata" 2>/dev/null) || vm_system=Omarchy
+  fi
   [[ $vm_system == "$factory_system" ]] ||
     fail "this VM was made from $vm_system and this app starts $factory_system; reset the VM to start $factory_system"
 fi
