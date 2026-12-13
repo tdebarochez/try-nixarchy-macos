@@ -422,8 +422,8 @@ struct FactoryDownloadManifestTests {
     @Test("parts become consecutive ranges of the image")
     func offsets() throws {
         let manifest = try #require(FactoryDownloadManifest.decode(json(parts: [
-            part("https://github.com/omacom/try-omarchy/releases/download/v1.0.0/a.001"),
-            part("https://github.com/omacom/try-omarchy/releases/download/v1.0.0/a.002"),
+            part("https://github.com/tdebarochez/try-nixarchy-macos/releases/download/image-v1/a.001"),
+            part("https://github.com/tdebarochez/try-nixarchy-macos/releases/download/image-v1/a.002"),
         ])))
         #expect(manifest.parts.map(\.offset) == [0, 5])
         #expect(manifest.parts.map(\.end) == [5, 10])

@@ -95,15 +95,15 @@ The compressed factory image is over GitHub's 2 GiB asset limit, so it is not
 inside the DMG. Production builds split it into 1 GiB parts in `dist/factory/`
 (`scripts/split-factory-image.py`) and give the app a manifest with each part's
 URL, size and SHA-256 digest. The URLs point at
-`https://github.com/omacom/try-omarchy/releases/download/vX.Y.Z/`, so the parts
-must be uploaded to the release with the same tag, under their generated names,
-before the release is published. A release without them cannot create a new
-VM; existing VMs are unaffected. Kits download from the same parts, so a
+`https://github.com/tdebarochez/try-nixarchy-macos/releases/download/<image tag>/`,
+the Nixarchy image release pinned in `guest/nixarchy/release.json`, so that
+release must hold the parts before the app release is published. A release
+without them cannot create a new VM; existing VMs are unaffected. Kits download from the same parts, so a
 release is never deleted while an installer may still pin its kit.
 
 Always upload the DMG as `TryOmarchy.dmg` so older app release checkers and the
 website's stable download link continue to work:
-<https://github.com/omacom/try-omarchy/releases/latest/download/TryOmarchy.dmg>.
+<https://github.com/tdebarochez/try-nixarchy-macos/releases/latest/download/TryOmarchy.dmg>.
 
 The factory installs whatever Omarchy's `edge` repositories serve when it is
 built, and development builds reuse it until its own inputs change. A release
