@@ -269,17 +269,15 @@ jobs:
           path: ${{ runner.temp }}/desktop
           retention-days: 14
 
-  # A matrix job skipped by its if: never reports its expanded names, which
-  # main's ruleset requires.
-  checks-skipped:
-    name: ${{ matrix.target == 'test' && 'Tests' || 'Build' }} (${{ matrix.os }})
-    needs: changes
-    if: needs.changes.outputs.code == '0'
-    strategy:
-      matrix:
-        os: [macos-15, macos-26]
-        target: [test, runtime]
+  # The one check main's ruleset requires: a matrix job skipped by its if:
+  # never reports the names of its runs.
+  tests:
+    name: Tests
+    needs: [changes, checks]
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: echo "Skipped, only docs or tooling changed."
+      - env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false
