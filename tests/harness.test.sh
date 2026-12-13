@@ -40,6 +40,19 @@ hook "gh issue create -R 'tdebarochez/try-nixarchy-macos' --body-file $body"; ex
 hook "gh issue edit 1 -b\"x\""; expect 2 $? "an inline body attached to -b is refused"
 hook "gh issue create $fork -F$body"; expect 0 $? "a valid body file attached to -F is accepted"
 hook "gh issue create $fork -F$bad"; expect 2 $? "a body file attached to -F is checked"
+hook "gh issue create \\
+  $fork \\
+  --body-file $body"; expect 0 $? "a create split over lines is accepted"
+hook "gh issue create \\
+  $fork \\
+  --body 'x'"; expect 2 $? "an inline body on a continuation line is refused"
+hook "gh issue create $fork --title 'Support the -b flag' --body-file $body"; expect 0 $? "-b inside a title is not a body"
+hook "gh issue create $fork --title 'Fix -R handling' --body-file $body"; expect 0 $? "-R inside a title is not a repo"
+hook "grep -F x README.md && gh issue create $fork --body-file $body"; expect 0 $? "-F of another command is not a body file"
+hook "gh issue create $fork --body-file $body && grep -F x README.md"; expect 0 $? "-F of a later command is not a body file"
+hook "gh issue create $fork --body-file $body && ls -R"; expect 0 $? "-R of a later command is not a repo"
+hook "gh issue create --body-file $body && echo --repo tdebarochez/try-nixarchy-macos"; expect 2 $? "--repo of a later command does not count"
+hook "gh issue comment 1 --body 'thanks' && gh issue edit 2 --add-label task"; expect 0 $? "a comment body does not make a label edit a body edit"
 rm -f "$body" "$bad"
 
 for j in .claude/settings.json .claude-plugin/marketplace.json plugins/try-nixarchy-macos/.claude-plugin/plugin.json; do
