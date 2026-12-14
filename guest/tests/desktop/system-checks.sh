@@ -49,8 +49,12 @@ if [[ -n $mac_zone ]]; then
     bad "setup did not follow the Mac's zone $mac_zone: policy '$policy', /etc/localtime $(readlink /etc/localtime)"
   fi
 fi
-[[ -f /etc/sddm.conf.d/autologin.conf ]] && ok "the owner's autologin is kept (try-omarchy's drop-in)" ||
-  bad "the owner's autologin was removed"
+greetd_autologin() {
+  awk -v want="user = \"$CI_USER\"" '/^\[/ { section = $0 } section == "[initial_session]" && $0 == want { found = 1 } END { exit !found }' /etc/greetd/config.toml 2>/dev/null
+}
+greetd_autologin && ok "greetd signs the owner in by itself" || bad "greetd has no autologin for $CI_USER"
+[[ ! -e /etc/systemd/system/omarchy-provision-autologin-once.service ]] ||
+  bad "Omarchy's one-boot autologin cleanup is armed: the next boot asks for a password"
 
 # --- boot entries --------------------------------------------------------------------
 # The factory image is built under its own machine ID; once setup gives this

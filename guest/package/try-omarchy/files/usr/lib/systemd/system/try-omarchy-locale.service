@@ -1,6 +1,7 @@
 [Unit]
 Description=Initialize the guest language from the Mac once
-# Provisioning can start a login itself, so seed before it as well as SDDM/getty.
+# Provisioning can start a login itself, so seed before it as well as the
+# display manager (greetd, SDDM on older Omarchy) and getty.
 ConditionPathExists=/var/lib/omarchy/provisioning/pending
 After=local-fs.target
 Before=sddm.service display-manager.service getty@tty1.service omarchy-provision-owner.service
