@@ -281,3 +281,18 @@ jobs:
       - env:
           FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: test "$FAILED" = false
+
+  # Fork only: each job's time against its target and budget in .github/ci-budgets.
+  speed:
+    needs: [changes, checks, guest-contracts, guest-package, guest-desktop, tests]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/ci-speed.sh

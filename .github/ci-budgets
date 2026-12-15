@@ -1,0 +1,10 @@
+changes 30 60
+Tests 30 60
+Guest contracts (Linux) 60 120
+Guest package install (Linux) 120 240
+Tests (macos-15) 240 480
+Tests (macos-26) 240 480
+Build (macos-15) 450 900
+Build (macos-26) 450 900
+Guest desktop (Linux) 1800 2700
+run 2100 3000
