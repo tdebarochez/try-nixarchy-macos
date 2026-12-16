@@ -16,7 +16,7 @@ This directory builds an aarch64 [Nixarchy](https://github.com/olafkfreund/nixar
 CI builds it: the [`nixarchy-image`](../../.github/workflows/nixarchy-image.yml) workflow runs on a GitHub arm64 runner.
 
 - A manual run (`gh workflow run nixarchy-image.yml`) uploads the files as workflow artifacts.
-- An `image-vMAJOR.MINOR.PATCH` tag, for example `image-v1.1.0`, publishes them as a release of this repository. The workflow refuses any other `image-v*` tag before it builds. [Ship a new image](#ship-a-new-image) says when each part goes up. The release stays a draft until every part is uploaded, and it is never marked latest, so the app's update check ignores it. App releases keep their `v*` tags.
+- An `image-vMAJOR.MINOR.PATCH` tag, for example `image-v1.1.0`, publishes them as a release of this repository. The workflow refuses any other `image-v*` tag before it builds. [Ship a new image](#ship-a-new-image) says when each part goes up. The release stays a draft until every part is uploaded, and the workflow does not mark it latest. GitHub still serves it as the latest release while the repository has no app release; the app's update check refuses it, because app releases have `v*` tags.
 
 A warm build takes about 70 minutes. Without the `CACHIX_AUTH_TOKEN` secret, nothing is pulled from or pushed to the `try-nixarchy` Cachix cache, and the build compiles Hyprland from source for hours.
 
