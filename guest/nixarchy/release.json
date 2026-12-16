@@ -1,5 +1,5 @@
 {
-  "tag": "image-v1",
-  "factorySha256": "b23a7e6d46cbbdfce61fc9e62130f1de5f0d8cfdfaeefe18729c201b0916c4c3",
-  "partsSha256": "607094ef70b69dd5eb35933f057659990aeb48423fe86f72b3ca3b7557505365"
+  "tag": "image-v1.1.0",
+  "factorySha256": "633ca89ab18ef1e3b41f33f705341169a9b6aa36b4fa38d19a1bbed5439effad",
+  "partsSha256": "4aeb3a79a12eed4ae16011a4ceedbbbeff01bafd3a0aab2ae0f54fa3e6889a15"
 }

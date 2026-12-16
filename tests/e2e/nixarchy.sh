@@ -98,6 +98,10 @@ launch() { # log
 }
 console="$state/shell/console.log"
 # The image forwards its journal to the virtio console, which reaches console.log.
+# systemd names a unit there by its description: nixarchy-firstboot.service and
+# display-manager.service.
+wizard_started="Started Create this machine's account"
+login_started='Started Display Manager'
 wait_for() { # seconds pattern
   local deadline=$((SECONDS + $1))
   until grep -aq -- "$2" "$console" 2>/dev/null; do
@@ -123,14 +127,14 @@ clean_exit() { # log
 log "First boot"
 boot_start=$SECONDS
 launch "$out/launch-1.log"
-wait_for 1200 'Started nixarchy-firstboot.service' ||
+wait_for 1200 "$wizard_started" ||
   { tail -30 "$out/launch-1.log"; fail "no first-boot wizard within 20 minutes of the first boot"; }
 pass "first boot starts the account wizard in $((SECONDS - boot_start)) s"
 grep -q '"system":"Nixarchy"' "$state/shell/vm.json" && pass "the VM records that it was made from Nixarchy" ||
   miss "vm.json does not name Nixarchy: $(cat "$state/shell/vm.json")"
 disk_id=$(stat -f %i "$state/shell/disk.img")
 sleep 10
-grep -aq 'Started display-manager.service' "$console" && miss "the login screen started before the account existed" ||
+grep -aq "$login_started" "$console" && miss "the login screen started before the account existed" ||
   pass "the login screen waits for the account"
 
 log "First-boot wizard"
@@ -147,7 +151,7 @@ press "$out/launch-1.log" ret
 press "$out/launch-1.log" ret
 press "$out/launch-1.log" ret
 setup_start=$SECONDS
-wait_for 1800 'Started display-manager.service' ||
+wait_for 1800 "$login_started" ||
   { tail -40 "$console"; fail "the login screen did not start within 30 minutes of the wizard's answers"; }
 pass "the wizard built the system for $user in $((SECONDS - setup_start)) s"
 
@@ -172,9 +176,9 @@ log "Second boot"
 mv "$console" "$out/console-1.log"
 boot_start=$SECONDS
 launch "$out/launch-2.log"
-wait_for 600 'Started display-manager.service' && pass "second boot reaches the login screen in $((SECONDS - boot_start)) s" ||
+wait_for 600 "$login_started" && pass "second boot reaches the login screen in $((SECONDS - boot_start)) s" ||
   miss "no login screen within 10 minutes of the second boot"
-grep -aq 'Started nixarchy-firstboot.service' "$console" && miss "the second boot ran the wizard again" ||
+grep -aq "$wizard_started" "$console" && miss "the second boot ran the wizard again" ||
   pass "the second boot skips the wizard"
 [[ $(stat -f %i "$state/shell/disk.img") == "$disk_id" ]] && pass "the second boot uses the same disk" ||
   miss "the second boot made a new disk"

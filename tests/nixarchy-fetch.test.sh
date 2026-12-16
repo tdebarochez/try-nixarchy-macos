@@ -38,7 +38,7 @@ cat >"$release/factory.json" <<EOF
  "compressed": {"path": "$name", "sha256": "$(sha "$work/$name")"}}
 EOF
 pin() {
-  printf '{"tag": "image-v1", "factorySha256": "%s", "partsSha256": "%s"}\n' "$1" "$2" >"$work/release.json"
+  printf '{"tag": "%s", "factorySha256": "%s", "partsSha256": "%s"}\n' "${3:-image-v1.1.0}" "$1" "$2" >"$work/release.json"
 }
 pin "$(sha "$release/factory.json")" "$(sha "$release/parts.sha256")"
 
@@ -71,5 +71,22 @@ refuses "a parts list that differs from the pin is refused" "parts.sha256 does n
 pin "" ""
 refuses "a pin without digests is refused" "pins no digests" \
   "$fetch" --pin "$work/release.json" --base-url "$url" "$out"
+
+# The nixarchy-image workflow's "Check the tag" step, run as the runner runs it.
+awk '/^      - / { step = /name: Check the tag$/; body = 0 } step && body { print substr($0, 11) } step && /^        run: \|$/ { body = 1 }' \
+  "$repo/.github/workflows/nixarchy-image.yml" >"$work/check-tag.sh"
+for tag in image-v1.1.0 image-v0.0.1 image-v10.20.30; do
+  check "the workflow accepts $tag" env GITHUB_REF_NAME="$tag" bash -e "$work/check-tag.sh"
+  pin "" "" "$tag"
+  refuses "fetch.sh accepts $tag, and goes on to the digests" "pins no digests for $tag" \
+    "$fetch" --pin "$work/release.json" --base-url "$url" "$out"
+done
+for tag in image-v1 image-v2 image-v1.1 image-v01.0.0 image-v1.1.0-rc.1 image-v1.1.0.1; do
+  refuses "the workflow refuses $tag" "is not image-vMAJOR.MINOR.PATCH" \
+    env GITHUB_REF_NAME="$tag" bash -e "$work/check-tag.sh"
+  pin "$(sha "$release/factory.json")" "$(sha "$release/parts.sha256")" "$tag"
+  refuses "fetch.sh refuses $tag" "is not image-vMAJOR.MINOR.PATCH" \
+    "$fetch" --pin "$work/release.json" --base-url "$url" "$out"
+done
 
 ((failures == 0)) || { echo "$failures check(s) failed"; exit 1; }
