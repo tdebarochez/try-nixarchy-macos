@@ -74,6 +74,7 @@ expect 0 "$(printf '' | .github/scripts/ci-changes.sh)" "CI skips an empty chang
 expect 1 "$(changes docs/architecture.md macos/build-app.sh)" "CI runs for a change under macos/"
 expect 1 "$(changes guest/package/README.md)" "CI runs for the package's README"
 expect 2 "$(changes .github/workflows/ci.yml LICENSE)" "CI runs for its own workflow and the LICENSE"
+expect 1 "$(changes .github/workflows/nixarchy-image.yml)" "CI runs for the image workflow, whose tag check make test covers"
 
 speed=$(mktemp -d)
 printf '%s\n' '#!/bin/sh' 'case "$*" in *"/jobs"*) [ -z "${GH_FAIL:-}" ] && cat "$JOBS" ;; *) echo 2026-01-01T00:00:00Z ;; esac' > "$speed/gh"

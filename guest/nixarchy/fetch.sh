@@ -32,7 +32,8 @@ sha() { /usr/bin/shasum -a 256 "$1" | cut -d' ' -f1; }
 tag=$(json "$pin" tag) || fail "cannot read $pin"
 factory_sha=$(json "$pin" factorySha256) || factory_sha=""
 parts_sha=$(json "$pin" partsSha256) || parts_sha=""
-[[ $tag =~ ^image-v[0-9][A-Za-z0-9.-]*$ ]] || fail "$pin names no image-v* tag"
+[[ $tag =~ ^image-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] ||
+  fail "$pin pins the tag '$tag', which is not image-vMAJOR.MINOR.PATCH; see guest/nixarchy/README.md"
 [[ $factory_sha =~ ^[0-9a-f]{64}$ && $parts_sha =~ ^[0-9a-f]{64}$ ]] ||
   fail "$pin pins no digests for $tag; see guest/nixarchy/README.md"
 base_url=${base_url:-"https://github.com/tdebarochez/try-nixarchy-macos/releases/download/$tag/"}
