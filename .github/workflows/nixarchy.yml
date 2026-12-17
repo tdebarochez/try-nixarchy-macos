@@ -35,6 +35,10 @@ jobs:
         run: |
           flake=$(mktemp -d)
           cp -r guest/nixarchy/. "$flake"
-          printf '{ username = "tester"; timezone = "Europe/Paris"; keymap = "fr"; xkblayout = "fr"; xkbvariant = ""; }\n' >"$flake/hosts/nixarchy/account.nix"
+          printf '{ username = "tester"; timezone = "Europe/Paris"; keymap = "fr-latin1"; xkblayout = "fr"; xkbvariant = ""; }\n' >"$flake/hosts/nixarchy/account.nix"
           test "$(nix eval "path:$flake#nixosConfigurations.nixarchy.config.users.users.tester.uid")" = 1000
           nix eval --raw "path:$flake#nixosConfigurations.nixarchy.config.system.build.toplevel.drvPath"
+          initrd=nixosConfigurations.nixarchy.config.system.build.initialRamdisk.drvPath
+          image=$(nix eval --raw "./guest/nixarchy#$initrd")
+          account=$(nix eval --raw "path:$flake#$initrd")
+          test "$account" = "$image" || { echo "the account needs another initrd, which the offline switch cannot build: $account, not $image"; exit 1; }

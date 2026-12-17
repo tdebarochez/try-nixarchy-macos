@@ -92,6 +92,10 @@ in
   time.timeZone = account.timezone or "UTC";
   i18n.defaultLocale = "en_US.UTF-8";
   console.keyMap = account.keymap or "us";
+  # NixOS copies the keymap into the initrd, and the offline switch cannot build
+  # an initrd. Nothing is typed there: the real system sets its own keymap.
+  boot.initrd.systemd.contents."/etc/vconsole.conf".source =
+    lib.mkForce (pkgs.writeText "vconsole.conf" "KEYMAP=us\n");
   services.xserver.xkb = {
     layout = account.xkblayout or "us";
     variant = account.xkbvariant or "";
