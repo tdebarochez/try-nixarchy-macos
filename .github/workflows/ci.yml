@@ -20,7 +20,7 @@ jobs:
     outputs:
       code: ${{ steps.count.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: count
@@ -52,7 +52,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Use Xcode ${{ env.XCODE_VERSION }}
         run: |
@@ -107,7 +107,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Guest package tests
         # The Hyprland profile's layout events run in a real Lua interpreter here.
@@ -143,12 +143,12 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Restore the builder image
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/builder-image.tar.zst
           key: guest-builder-${{ runner.environment }}-${{ hashFiles('guest/factory/Containerfile', 'guest/keys/**', 'guest/vendor/**') }}
@@ -158,7 +158,7 @@ jobs:
 
       - name: Restore package downloads
         id: pacman-restore
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/pacman-cache
           key: guest-pacman-latest
@@ -182,7 +182,7 @@ jobs:
 
       - name: Save package downloads
         if: always() && steps.pacman-key.outputs.key != steps.pacman-restore.outputs.cache-matched-key
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/pacman-cache
           key: ${{ steps.pacman-key.outputs.key }}
@@ -205,10 +205,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Restore the builder image
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/builder-image.tar.zst
           key: guest-builder-${{ runner.environment }}-${{ hashFiles('guest/factory/Containerfile', 'guest/keys/**', 'guest/vendor/**') }}
@@ -218,7 +218,7 @@ jobs:
 
       - name: Restore the factory disk
         id: factory
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/factory
           key: guest-factory-${{ hashFiles('guest/factory/**', 'guest/build.sh', 'guest/keys/**', 'guest/vendor/**') }}-latest
@@ -232,7 +232,7 @@ jobs:
 
       - name: Keep the new factory disk for later runs
         if: steps.factory.outputs.cache-matched-key == '' && github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/factory
           key: guest-factory-${{ hashFiles('guest/factory/**', 'guest/build.sh', 'guest/keys/**', 'guest/vendor/**') }}-${{ github.run_id }}
@@ -263,7 +263,7 @@ jobs:
 
       - name: Keep screenshots and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: guest-desktop
           path: ${{ runner.temp }}/desktop
@@ -294,5 +294,5 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: .github/scripts/ci-speed.sh
