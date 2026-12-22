@@ -31,6 +31,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck -S warning .claude/hooks/*.sh .github/scripts/*.sh tests/harness.test.sh
       - run: tests/harness.test.sh
