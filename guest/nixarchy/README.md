@@ -70,7 +70,7 @@ The image ships no account. Nixarchy's first-boot wizard (`programs.nixarchy.fir
 3. It runs `nixos-rebuild switch --offline` for that host, which creates the account as uid 1000.
 4. It writes `/var/lib/nixarchy/provisioned`, so the wizard never runs again, and starts the login screen.
 
-The switch has no network. The image therefore carries every flake input, and the inputs of every derivation that changes with the account. `factory.nix` finds those derivations by evaluating the same machine for a stand-in account, with another keyboard and time zone. The hostname stays out of the configuration, because it would change the initrd.
+The switch has no network. The image therefore carries every flake input, and the inputs of every derivation that changes with the account. `factory.nix` finds those derivations by evaluating the same machine for a stand-in account, with another keyboard and time zone. The switch cannot build an initrd, so nothing in the initrd may depend on the answers. The hostname stays out of the configuration, and the initrd keeps the `us` keymap whatever keyboard the person picks.
 
 The journal is also forwarded to the virtio console, the Mac's `console.log`. `tests/e2e/nixarchy.sh` reads it there.
 
