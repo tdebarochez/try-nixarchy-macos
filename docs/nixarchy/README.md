@@ -4,7 +4,7 @@ This fork runs [Nixarchy](https://github.com/olafkfreund/nixarchy) instead of Om
 
 ## The guest
 
-- `guest/nixarchy` builds the disk with Nix, in CI ([its README](../../guest/nixarchy/README.md)). An `image-v*` tag publishes it as a release of this repository, in 1 GiB parts.
+- `guest/nixarchy` builds the disk with Nix, in CI ([its README](../../guest/nixarchy/README.md)). An `image-v*` tag, in the format `image-vMAJOR.MINOR.PATCH`, publishes it as a release of this repository, in 1 GiB parts.
 - `guest/nixarchy/release.json` pins one image release: its tag and the digests of its `factory.json` and `parts.sha256`.
 - `make guest` runs `guest/nixarchy/fetch.sh`. It downloads the pinned release, checks every file against the pin and joins the parts into `dist/guest`. It needs neither Docker nor the Arch build.
 - A development app carries the image. A release app carries `download.json` and downloads the parts from the image release on first start, checking each one, as upstream's app does from its own release.

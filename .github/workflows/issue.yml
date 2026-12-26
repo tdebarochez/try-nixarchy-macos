@@ -24,7 +24,7 @@ jobs:
       BODY: ${{ github.event.issue.body }}
       LABELS: ${{ join(github.event.issue.labels.*.name, ' ') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check the sections
         run: |
           if body=$(printf '%s\n' "$BODY" | .github/scripts/check-issue.sh); then
